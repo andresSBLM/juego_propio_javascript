@@ -69,6 +69,8 @@
         <div id="probabilidad_objetos">
         </div>
     </section>
+    <div id="mensajes">
+    </div>
     <script>
 
         //CONSTANTES GLOBALES
@@ -103,6 +105,7 @@
         const ENEMIGOS = document.getElementById("numero_enemigos");
         const SUERTE = document.getElementById("cantidad_suerte");
         const INFO_PROBABILIDAD = document.getElementById("info_probabilidad");
+        const MENSAJES = document.getElementById("mensajes");
 
 
         //VARIABLES PRINCIPALES
@@ -129,26 +132,26 @@
         var tiempo_de_juego = 0;
         var velocidad_fuego;
         var velocidad_spawn_fuego;
-        var el_fuego_crece = true;
+        var el_fuego_crece = false;
         var ventana_pulsada = false;
+        var tiempo_en_curso = false;
+        var jugador_camina = true;
 
         //MODOS DE DIFICULTAD
         const FACIL = {"velocidad_fuego": 25000, "velocidad_spawn_fuego": 5, "velocidad_enemigo":5000, "ratio_spawneo": 5000, "incremento_suerte": 0.1};
         const NORMAL = {"velocidad_fuego": 18000, "velocidad_spawn_fuego": 4, "velocidad_enemigo":3000, "ratio_spawneo": 3000, "incremento_suerte": 0.5};
         const DIFICIL = {"velocidad_fuego": 10000, "velocidad_spawn_fuego": 2, "velocidad_enemigo":2000, "ratio_spawneo": 2000, "incremento_suerte": 1};
         const IMPOSIBLE = {"velocidad_fuego": 5000, "velocidad_spawn_fuego": 1, "velocidad_enemigo":1000, "ratio_spawneo": 1000,"incremento_suerte": 2};
-        const RATIO_AUMENTO_DIFICULTAD = 3;
         
         //VARIABLES 1º FASE
-        const TIEMPO_FASE1 = 10;
-        var fase_actual = 0;
+        const FASES = {"fase_actual": 0, "fase0":10};
 
         //VARIABLES DE LOS ENEMIGOS 
         var id_enemigo = 1;
         var velocidad_enemigo;
         var ratio_spawneo;
         var enemigos_derrotados = 0;
-        var aparecen_enemigos = true;
+        var aparecen_enemigos = false;
 
         //VARIABLES DE LA PISTOLA
         const VELOCIDAD_BALA = 25;
@@ -173,7 +176,7 @@
         //PROBABILIDADES DROPS (1-100)
         var incremento_suerte;
         var suerte = 0;
-        const DROPS = {"plasm_canon": 1, "vendas":10, "granada":5, "escudo": 10};
+        const DROPS = {"plasm_canon": 100, "vendas":10, "granada":59, "escudo": 10};
         const MAX_VENDAS = 10;
         const MAX_GRANADAS = 30;
         const MAX_PLASM_CANON = 20;
@@ -197,9 +200,7 @@
         cargar();
         protagonista = document.getElementById("protagonista");
         verdireccion();
-        avanzar_tiempo();
-
-
+        setInterval(avanzar_tiempo, 1000);
     </script>
 </body>
 </html>

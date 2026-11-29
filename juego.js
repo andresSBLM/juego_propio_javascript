@@ -94,6 +94,36 @@ function spawnear_jugador() {
     cargar();
 }
 
+//Función encargada de mostrar los mensajes inciales en pantalla y dejar mover al jugador
+
+function mensajes_inicio() {
+    for (let x = 0; x < 5; x++) {
+        setTimeout(() => {
+            switch (x) {
+                case 1:
+                    mostrar_mensaje("El juego empieza en...", 1000, "importante");
+                    break;
+                case 2:
+                    mostrar_mensaje("3", 1000, "titulo");
+                    break;
+                case 3:
+                    mostrar_mensaje("2", 1000, "titulo");
+                    break;
+                case 4:
+                    mostrar_mensaje("1", 1000, "titulo");
+                    break;
+            }
+        }, 1000 * x);
+    }
+    setTimeout(() => {
+        tiempo_en_curso = true;
+        aparecen_enemigos = true;
+        el_fuego_crece = true;
+        esparcir_fuego();
+        spawnear_enemigo();
+    }, 5000);
+}
+
 //Funcion encargada de insertar aleatoriamente fuego en los bordes
 
 function spawnear_fuego() {
@@ -178,13 +208,12 @@ function verdelante(ejex, ejey) {
             break;
         case PISTOLA:
             avanzar = false;
-            spawnear_enemigo();
             ELEMENTO.removeAttribute("id");
             ELEMENTO.textContent = TEXTO;
             partida[ejey][ejex] = TEXTO;
             inventario.push({ "nombre": 'pistola', "ruta": objetos.pistola, "cantidad": 1, "maximo": MAX_OBJETOS });
             cargar_inventario();
-            esparcir_fuego();
+            mensajes_inicio();
             break;
         case PLASM_CANON:
             avanzar = false;
@@ -407,12 +436,13 @@ document.addEventListener('keydown', event => {
     }
 });
 
-//Eventos que se encargan de mover al usuario
+//Eventos que se encargan de mover al jugador
 
 document.addEventListener('keydown', (event) => {
     const PROTAGONISTA = document.getElementById("protagonista");
     if (!PROTAGONISTA) return;
     if (!(vida > 0)) return;
+    if (!jugador_camina) return;
     switch (event.key) {
         case 'w':
         case 'W':
@@ -665,7 +695,6 @@ function verdelante_bala(nuevo_ejex, nuevo_ejey, ejex, ejey) {
                 partida[ejey].splice(ejex, 1, TEXTO);
                 partida[nuevo_ejey].splice(nuevo_ejex, 1, FUEGO);
                 if (dropear_objeto(nuevo_ejex, nuevo_ejey)) restar_fuego();
-                cambiar_fondo();
                 cargar();
                 return false;
             case FUEGO:
@@ -674,7 +703,6 @@ function verdelante_bala(nuevo_ejex, nuevo_ejey, ejex, ejey) {
                 partida[ejey].splice(ejex, 1, TEXTO);
                 partida[nuevo_ejey].splice(nuevo_ejex, 1, TEXTO);
                 restar_fuego();
-                cambiar_fondo();
                 cargar();
                 return false;
             case VENDAS:
@@ -774,13 +802,15 @@ function apagar_fuego() {
     const ELEMENTOS_FUEGO = [...document.querySelectorAll(".fuego")];
     for (let x = 0; x < ELEMENTOS_FUEGO.length; x++) {
         setTimeout(() => {
+            if (ELEMENTOS_FUEGO.length === 0) return;
             const ELEMENTO_RANDOM = Math.floor(Math.random() * ELEMENTOS_FUEGO.length);
-            const FUEGO = ELEMENTOS_FUEGO[ELEMENTO_RANDOM];
+            const ELEMENTO_FUEGO = ELEMENTOS_FUEGO[ELEMENTO_RANDOM];
             ELEMENTOS_FUEGO.splice(ELEMENTO_RANDOM, 1);
-            const EJEX = FUEGO.dataset.ejex;
-            const EJEY = FUEGO.dataset.ejey;
-            FUEGO.classList.remove("fuego");
-            FUEGO.removeAttribute("data-visto");
+            const EJEX = ELEMENTO_FUEGO.dataset.ejex;
+            const EJEY = ELEMENTO_FUEGO.dataset.ejey;
+            if (partida[EJEY][EJEX] != FUEGO) return;
+            ELEMENTO_FUEGO.classList.remove("fuego");
+            ELEMENTO_FUEGO.removeAttribute("data-visto");
             partida[EJEY][EJEX] = TEXTO;
             restar_fuego();
             cargar();
@@ -895,27 +925,24 @@ function cargar_inventario() {
 //Función encargada de avanzar el tiempo de juego 
 
 function avanzar_tiempo() {
-    setTimeout(() => {
-        tiempo_de_juego++;
-        TIEMPO.textContent = tiempo_de_juego;
-        if (tiempo_de_juego % velocidad_spawn_fuego === 0 && inventario.length !== 0 && el_fuego_crece) {
-            for (let x = 0; x <= 5; x++)spawnear_fuego();
-        }
-        if (tiempo_de_juego % RATIO_AUMENTO_DIFICULTAD === 0 && inventario.length !== 0) {
-            velocidad_fuego *= 0.99;
-            velocidad_enemigo *= 0.99;
-            ratio_spawneo *= 0.99;
-        }
-        if (tiempo_de_juego >= TIEMPO_FASE1 && fase_actual === 0) {
-            aparecen_enemigos = false;
-            el_fuego_crece = false;
-            if (!document.querySelector("[id^=enemigo]:not([id^=enemigos])")) {
-                fase_actual++;
-                apagar_fuego();
+    if (!tiempo_en_curso) return;
+    tiempo_de_juego++;
+    TIEMPO.textContent = tiempo_de_juego;
+    if (tiempo_de_juego % velocidad_spawn_fuego === 0 && inventario.length !== 0 && el_fuego_crece) {
+        for (let x = 0; x <= 5; x++)spawnear_fuego();
+    }
+    
+    if (tiempo_de_juego >= FASES["fase" + FASES.fase_actual]) {
+        aparecen_enemigos = false;
+        el_fuego_crece = false;
+        tiempo_de_juego--;
+        if (!document.querySelector("[id^=enemigo]:not([id^=enemigos])")) {
+            apagar_fuego();
+            if (document.getElementsByClassName("fuego").length === 0) {
+                aumento_fase();
             }
         }
-        avanzar_tiempo();
-    }, 1000);
+    }
 }
 
 //Funcion que spawnea un enemigo 
@@ -1149,6 +1176,7 @@ function restar_fuego() {
     casillas_restantes++;
     CASILLAS_QUEMADAS.textContent = casillas_quemadas;
     CASILLAS_RESTANTES.textContent = casillas_restantes;
+    cambiar_fondo();
 }
 
 //Funcion que obtiene un elemento del DOM o null si no existe
@@ -1227,7 +1255,6 @@ function verdelante_plasm_bullet(ejex, ejey) {
             ELEMENTO.removeAttribute("data-visto");
             partida[ejey].splice(ejex, 1, TEXTO);
             restar_fuego();
-            cambiar_fondo();
             cargar();
             return true;
         case ENEMIGO:
@@ -1238,7 +1265,6 @@ function verdelante_plasm_bullet(ejex, ejey) {
             partida[ejey][ejex] = TEXTO;
             restar_fuego();
             dropear_objeto(ejex, ejey);
-            cambiar_fondo();
             cargar();
             return true;
     }
@@ -1382,7 +1408,6 @@ function activar_granada(ejex, ejey) {
 
         }
         cargar();
-        cambiar_fondo();
     }
     setTimeout(() => {
         const ELEMENTOS = document.querySelectorAll(".numero_granada" + NUMERO);
@@ -1446,4 +1471,58 @@ function actualizar_ventana_probabilidades() {
         ventana_pulsada = false;
         abrir_ventana_probabilidades();
     }
+}
+
+//Funcion encargada de mostrar mensajes por pantalla segun un tiempo y tipo de mensaje
+
+function mostrar_mensaje(mensaje, tiempo, tipo = "") {
+    const MENSAJE = document.createElement("p");
+    MENSAJE.textContent = mensaje;
+    switch (tipo) {
+        case "importante":
+            MENSAJE.classList.add("mensaje_importante");
+            break;
+        case "titulo":
+            MENSAJE.classList.add("titulo");
+            break;
+    }
+    MENSAJES.appendChild(MENSAJE);
+    setTimeout(() => {
+        MENSAJE.remove();
+    },tiempo);
+}
+
+//Función encargada de aumentar la dificultad al finalizar una fase y crear una nueva fase posterior
+
+function aumento_fase() {
+    tiempo_en_curso = false;
+    mostrar_mensaje("Fase " + FASES.fase_actual + " completada" , 5000, "importante");
+    setTimeout(() => {
+        mostrar_mensaje("velocidad de enemigos + 20%", 4000);
+        mostrar_mensaje("spawn de enemigos + 20%", 4000);
+    }, 1000);
+    const TIEMPO_FASE = FASES["fase" + FASES.fase_actual];
+    FASES.fase_actual++;
+    const FASE = FASES.fase_actual;
+    setTimeout(() => {
+        mostrar_mensaje("Comenzando fase " + FASES.fase_actual + " en....", 2000, "importante");
+    }, 5000);
+    setTimeout(() => {
+        mostrar_mensaje("3", 1000, "titulo");
+    }, 7000);
+    setTimeout(() => {
+        mostrar_mensaje("2", 1000, "titulo");
+    }, 8000);
+    setTimeout(() => {
+        mostrar_mensaje("1", 1000, "titulo");
+    }, 9000);
+    setTimeout(() => {
+        velocidad_enemigo *= 0.8;
+        ratio_spawneo *= 0.8;
+        aparecen_enemigos = true;
+        spawnear_enemigo();
+        el_fuego_crece = true;
+        tiempo_en_curso = true;
+    }, 10000);
+    FASES["fase" + FASE] = TIEMPO_FASE + 10;
 }

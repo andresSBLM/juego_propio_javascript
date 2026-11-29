@@ -506,3 +506,34 @@
     color: white;
     font-weight: bold;
 }
+
+#mensajes {
+    position: fixed;
+    top: -10vh;
+    left: 0;
+    background:linear-gradient(90deg, rgb(6, 251, 177), rgb(159, 251, 238), white, aqua);
+    filter: drop-shadow(2px 2px 2px blue);
+    font-weight: bold;
+    font-size: 2rem;
+    z-index: 2;
+    width: 100vw;
+    background-clip: text;
+    color: transparent;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#mensajes .mensaje_importante {
+    background:linear-gradient(90deg, rgb(222, 246, 105),rgb(245, 190, 10), rgb(134, 130, 5), rgb(221, 84, 10));
+    filter: drop-shadow(2px 2px 2px rgb(246, 157, 14));
+    background-clip: text;
+    color: transparent;
+    font-size: 4rem;
+}
+
+#mensajes .titulo {
+    font-size: 6rem;
+}
