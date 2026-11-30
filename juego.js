@@ -121,43 +121,40 @@ function mensajes_inicio() {
         el_fuego_crece = true;
         esparcir_fuego();
         spawnear_enemigo();
+        spawnear_enemigo_directo();
+        for (let x = 0; x <= 4; x++)spawnear_fuego();
+        for (let x = 0; x <= 4; x++)spawnear_fuego_directo();
     }, 5000);
 }
 
-//Funcion encargada de insertar aleatoriamente fuego en los bordes
+//Funciones encargadas de insertar aleatoriamente fuego en los bordes
 
-function spawnear_fuego() {
-    const PARED_RANDOM = Math.floor(Math.random() * 5);
-    const POSICION = Math.floor(Math.random() * TAMAÑO);
-    var nuevo_array;
-    var nueva_posicion;
-    switch (PARED_RANDOM) {
-        case 1:
-            nueva_posicion = 0;
-            nuevo_array = POSICION;
-            break;
-        case 2:
-            nueva_posicion = POSICION;
-            nuevo_array = 0;
-            break;
-        case 3:
-            nueva_posicion = TAMAÑO - 1;
-            nuevo_array = POSICION;
-            break;
-        case 4:
-            nueva_posicion = POSICION;
-            nuevo_array = TAMAÑO - 1;
-            break;
-    }
-    const ELEMENTO = conseguir_elemento(nueva_posicion, nuevo_array);
-    if (!ELEMENTO) return;
-    if (partida[nuevo_array][nueva_posicion] !== TEXTO) return;
-    ELEMENTO.classList.add("fuego");
-    ELEMENTO.dataset.visto = "visto";
-    partida[nuevo_array].splice(nueva_posicion, 1, FUEGO);
+function spawnear_fuego_directo() {
+    const LUGARES_PARED = [...document.querySelectorAll(`
+        [data-ejex="0"]:not(.fuego):not([id]),
+        [data-ejex="${TAMAÑO - 1}"]:not(.fuego):not([id]),
+        [data-ejey="0"]:not(.fuego):not([id]),
+        [data-ejey="${TAMAÑO - 1}"]:not(.fuego):not([id])
+    `)];
+    if (LUGARES_PARED.length === 0) return;
+    const LUGAR_RANDOM = LUGARES_PARED[Math.floor(Math.random() * LUGARES_PARED.length)];
+    const EJEX = LUGAR_RANDOM.dataset.ejex;
+    const EJEY = LUGAR_RANDOM.dataset.ejey;
+    if (partida[EJEY][EJEX] !== TEXTO) return;
+    LUGAR_RANDOM.classList.add("fuego");
+    LUGAR_RANDOM.dataset.visto = "visto";
+    partida[EJEY][EJEX] = FUEGO;
     sumar_fuego();
 }
 
+function spawnear_fuego() {
+    if (!el_fuego_crece) return;
+    setTimeout(() => {
+        if (!el_fuego_crece) return;
+        spawnear_fuego_directo();
+        spawnear_fuego();
+    }, velocidad_spawn_fuego);
+}
 
 //Función que inserta la pistola de agua 
 
@@ -733,6 +730,7 @@ function verdelante_bala(nuevo_ejex, nuevo_ejey, ejex, ejey) {
 function esparcir_fuego() {
     if (!el_fuego_crece) return;
     setTimeout(() => {
+        if (!el_fuego_crece) return;
         var daño = false;
         const ELEMENTOS = document.getElementsByClassName("fuego");
         for (let elemento of ELEMENTOS) {
@@ -929,12 +927,11 @@ function cargar_inventario() {
 
 function avanzar_tiempo() {
     if (!tiempo_en_curso) return;
+    if (tiempo_de_juego == 0) {
+
+    }
     tiempo_de_juego++;
     TIEMPO.textContent = tiempo_de_juego;
-    if (tiempo_de_juego % velocidad_spawn_fuego === 0 && inventario.length !== 0 && el_fuego_crece) {
-        for (let x = 0; x <= 5; x++)spawnear_fuego();
-    }
-
     if (tiempo_de_juego >= FASES["fase" + FASES.fase_actual]) {
         aparecen_enemigos = false;
         el_fuego_crece = false;
@@ -951,24 +948,32 @@ function avanzar_tiempo() {
 //Funcion que spawnea un enemigo 
 
 function spawnear_enemigo() {
+    if (vida <= 0 || !aparecen_enemigos) return;
     setTimeout(() => {
         if (vida <= 0 || !aparecen_enemigos) return;
-        const LUGARES_DISPONIBLES = document.querySelectorAll(
-            ".casilla:not(.fuego, .plasm_bullet):not([id]):not([class^='granada_lanzada'])"
-        );
-        if (LUGARES_DISPONIBLES.length === 0) return spawnear_enemigo();
-        sumar_fuego();
-        const NUM_RANDOM = Math.floor(Math.random() * (LUGARES_DISPONIBLES.length));
-        const LUGAR_RANDOM = LUGARES_DISPONIBLES[NUM_RANDOM];
-        const EJE_Y = parseInt(LUGAR_RANDOM.dataset.ejey);
-        const EJE_X = parseInt(LUGAR_RANDOM.dataset.ejex);
-        partida[EJE_Y].splice(EJE_X, 1, ENEMIGO);
-        LUGAR_RANDOM.id = "enemigo" + id_enemigo;
-        mover_enemigo("enemigo" + id_enemigo);
-        id_enemigo++;
-        cargar();
+        spawnear_enemigo_directo();
         spawnear_enemigo();
     }, ratio_spawneo);
+}
+
+//Función que hace spawnear un enemigo en un momento instantaneo sin cowldown
+
+function spawnear_enemigo_directo() {
+    if (vida <= 0 || !aparecen_enemigos) return;
+    const LUGARES_DISPONIBLES = document.querySelectorAll(
+        ".casilla:not(.fuego, .plasm_bullet):not([id]):not([class^='granada_lanzada'])"
+    );
+    if (LUGARES_DISPONIBLES.length === 0) return spawnear_enemigo();
+    sumar_fuego();
+    const NUM_RANDOM = Math.floor(Math.random() * (LUGARES_DISPONIBLES.length));
+    const LUGAR_RANDOM = LUGARES_DISPONIBLES[NUM_RANDOM];
+    const EJE_Y = parseInt(LUGAR_RANDOM.dataset.ejey);
+    const EJE_X = parseInt(LUGAR_RANDOM.dataset.ejex);
+    partida[EJE_Y].splice(EJE_X, 1, ENEMIGO);
+    LUGAR_RANDOM.id = "enemigo" + id_enemigo;
+    mover_enemigo("enemigo" + id_enemigo);
+    id_enemigo++;
+    cargar();
 }
 
 //Función encargada de ver delante del enemigo
@@ -1101,7 +1106,6 @@ function dropear_objeto(ejex, ejey) {
     enemigos_derrotados++;
     ENEMIGOS.textContent = enemigos_derrotados;
     const NUMERO_RANDOM = Math.floor(Math.random() * 101);
-    console.log(NUMERO_RANDOM);
     const NUMEROS_PROPIOS = { "plasm_canon": 1, "granada": 2, "vendas": 3, "escudo": 4 };
     var numeros_posibles = [];
     var numero_elegido;
@@ -1128,8 +1132,6 @@ function dropear_objeto(ejex, ejey) {
     }
     const NUMERO_RANDOM_ELEGIDO = Math.floor(Math.random() * numeros_posibles.length);
     numero_elegido = numeros_posibles[NUMERO_RANDOM_ELEGIDO];
-    console.log(numeros_posibles);
-    console.log(numero_elegido);
     if (numero_elegido == NUMEROS_PROPIOS.plasm_canon) {
         if (!document.getElementById("id_plasm_canon")) {
             nombre = "plasm_canon";
@@ -1532,10 +1534,20 @@ function aumento_fase() {
     setTimeout(() => {
         velocidad_enemigo *= 0.8;
         ratio_spawneo *= 0.8;
+        velocidad_fuego *= 0.8;
+        velocidad_spawn_fuego *= 0.8;
+        console.log(velocidad_enemigo);
+        console.log(velocidad_fuego);
+        console.log(ratio_spawneo);
+        console.log(velocidad_spawn_fuego);
         aparecen_enemigos = true;
-        spawnear_enemigo();
         el_fuego_crece = true;
         tiempo_en_curso = true;
+        spawnear_enemigo();
+        spawnear_enemigo_directo();
+        esparcir_fuego();
+        for (let x = 0; x <= 4; x++)spawnear_fuego();
+        for (let x = 0; x <= 4; x++)spawnear_fuego_directo();
     }, 10000);
     FASES["fase" + FASE] = TIEMPO_FASE + 10;
 }
