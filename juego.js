@@ -221,12 +221,13 @@ function verdelante(ejex, ejey) {
             ELEMENTO.textContent = TEXTO;
             partida[ejey][ejex] = TEXTO;
             const EL_PLASM_CANON = inventario.find(o => o.nombre == "plasm_canon");
+            const CANTIDAD_MAX_P = DROPS.find(o => o.nombre == "plasm_canon").maximo;
             if (EL_PLASM_CANON) {
-                if (EL_PLASM_CANON.cantidad < MAX_PLASM_CANON) {
-                    EL_PLASM_CANON.cantidad = MAX_PLASM_CANON;
+                if (EL_PLASM_CANON.cantidad < CANTIDAD_MAX_P) {
+                    EL_PLASM_CANON.cantidad = CANTIDAD_MAX_P;
                 }
             } else {
-                inventario.push({ "nombre": 'plasm_canon', "ruta": objetos.plasm_canon, "cantidad": 20, "maximo": MAX_PLASM_CANON });
+                inventario.push({ "nombre": 'plasm_canon', "ruta": objetos.plasm_canon, "cantidad": 20, "maximo": CANTIDAD_MAX_P });
             }
             cargar_inventario();
             break;
@@ -236,10 +237,11 @@ function verdelante(ejex, ejey) {
             ELEMENTO.textContent = TEXTO;
             partida[ejey][ejex] = TEXTO;
             const vendas = inventario.find(o => o.nombre === "vendas");
+            const CANTIDAD_MAX_V = DROPS.find(o => o.nombre == "vendas").maximo;
             if (vendas) {
                 vendas.cantidad += 1;
             } else {
-                inventario.push({ "nombre": 'vendas', "ruta": objetos.vendas, "cantidad": 1, "maximo": MAX_VENDAS });
+                inventario.push({ "nombre": 'vendas', "ruta": objetos.vendas, "cantidad": 1, "maximo": CANTIDAD_MAX_V });
             }
             cargar_inventario();
             break;
@@ -249,6 +251,7 @@ function verdelante(ejex, ejey) {
             ELEMENTO.textContent = TEXTO;
             partida[ejey][ejex] = TEXTO;
             const EL_GRANADA = inventario.find(o => o.nombre === "granada");
+            const CANTIDAD_MAX_G = DROPS.find(o => o.nombre == "granada").maximo;
             if (EL_GRANADA) {
                 if (EL_GRANADA.cantidad < 25) {
                     EL_GRANADA.cantidad += 5;
@@ -257,7 +260,7 @@ function verdelante(ejex, ejey) {
                     EL_GRANADA.cantidad += RESTO;
                 }
             } else {
-                inventario.push({ "nombre": 'granada', "ruta": objetos.granada, "cantidad": 5, "maximo": MAX_GRANADAS });
+                inventario.push({ "nombre": 'granada', "ruta": objetos.granada, "cantidad": 5, "maximo": CANTIDAD_MAX_G });
             }
             cargar_inventario();
             break;
@@ -931,7 +934,7 @@ function avanzar_tiempo() {
     if (tiempo_de_juego % velocidad_spawn_fuego === 0 && inventario.length !== 0 && el_fuego_crece) {
         for (let x = 0; x <= 5; x++)spawnear_fuego();
     }
-    
+
     if (tiempo_de_juego >= FASES["fase" + FASES.fase_actual]) {
         aparecen_enemigos = false;
         el_fuego_crece = false;
@@ -1098,10 +1101,10 @@ function dropear_objeto(ejex, ejey) {
     enemigos_derrotados++;
     ENEMIGOS.textContent = enemigos_derrotados;
     const NUMERO_RANDOM = Math.floor(Math.random() * 101);
+    console.log(NUMERO_RANDOM);
     const NUMEROS_PROPIOS = { "plasm_canon": 1, "granada": 2, "vendas": 3, "escudo": 4 };
     var numeros_posibles = [];
     var numero_elegido;
-    var objeto_plasm_canon = inventario.find(o => o.nombre == "plasm_canon");
     var objeto_vendas = inventario.find(o => o.nombre == "vendas");
     var objeto_granada = inventario.find(o => o.nombre == "granada");
     const ELEMENTO = conseguir_elemento(ejex, ejey);
@@ -1109,17 +1112,26 @@ function dropear_objeto(ejex, ejey) {
     let nombre;
     let simbolo;
 
-    for (let [nombre, prob] of Object.entries(DROPS)) {
-        if ((parseInt(prob) + suerte) > NUMERO_RANDOM) {
-            numeros_posibles.push(NUMEROS_PROPIOS[nombre]);
+    for (let drop of DROPS) {
+        const NOMBRE = drop.nombre;
+        const PROB = drop.prob;
+        const MAXIMO = drop.maximo;
+        if ((parseInt(PROB) + suerte)) {
+            const OBJETO = inventario.find(o => o.nombre == NOMBRE);
+            if (NOMBRE == "escudo" && escudo == 3) continue;
+            if (OBJETO && OBJETO.cantidad === MAXIMO) {
+                continue;
+            } else if ((parseInt(PROB) + suerte) > NUMERO_RANDOM) {
+                numeros_posibles.push(NUMEROS_PROPIOS[NOMBRE]);
+            }
         }
     }
     const NUMERO_RANDOM_ELEGIDO = Math.floor(Math.random() * numeros_posibles.length);
     numero_elegido = numeros_posibles[NUMERO_RANDOM_ELEGIDO];
-
+    console.log(numeros_posibles);
+    console.log(numero_elegido);
     if (numero_elegido == NUMEROS_PROPIOS.plasm_canon) {
-        const CANTIDAD = objeto_plasm_canon?.cantidad ?? 0;
-        if (CANTIDAD < MAX_PLASM_CANON && !document.getElementById("id_plasm_canon")) {
+        if (!document.getElementById("id_plasm_canon")) {
             nombre = "plasm_canon";
             simbolo = PLASM_CANON;
         }
@@ -1127,15 +1139,16 @@ function dropear_objeto(ejex, ejey) {
     if (numero_elegido == NUMEROS_PROPIOS.granada) {
         const NUM_GRANADAS = (document.querySelectorAll("#id_granada").length) * 5;
         const CANTIDAD = objeto_granada?.cantidad ?? 0;
-        if (CANTIDAD + NUM_GRANADAS < MAX_GRANADAS) {
+        if (CANTIDAD + NUM_GRANADAS < DROPS.find(o => o.nombre == "granada").maximo) {
             nombre = "granada";
             simbolo = GRANADA;
         }
+
     }
     if (numero_elegido == NUMEROS_PROPIOS.vendas) {
         const NUM_VENDAS = document.querySelectorAll("#id_vendas").length;
         const CANTIDAD = objeto_vendas?.cantidad ?? 0;
-        if (CANTIDAD + NUM_VENDAS < MAX_VENDAS) {
+        if (CANTIDAD + NUM_VENDAS < DROPS.find(o => o.nombre == "vendas").maximo) {
             nombre = "vendas";
             simbolo = VENDAS;
         }
@@ -1144,7 +1157,7 @@ function dropear_objeto(ejex, ejey) {
     if (numero_elegido == NUMEROS_PROPIOS.escudo) {
         if (escudo < 3) {
             const NUM_ESCUDOS = document.querySelectorAll("#id_escudo").length;
-            if (escudo + NUM_ESCUDOS < MAX_ESCUDO) {
+            if (escudo + NUM_ESCUDOS < DROPS.find(o => o.nombre == "escudo").maximo) {
                 nombre = "escudo";
                 simbolo = ESCUDO;
             }
@@ -1438,7 +1451,7 @@ document.addEventListener('keydown', event => {
 function abrir_ventana_probabilidades() {
     const VENTANA = document.getElementById("probabilidad_objetos");
     if (!ventana_pulsada) {
-        for (const [CLAVE, VALOR] of Object.entries(DROPS)) {
+        for (let drop of DROPS) {
             const CONTENEDOR_CENTRAL = document.createElement("div");
             CONTENEDOR_CENTRAL.classList.add("contenedor_central_probabilidad");
             const CONTENEDOR = document.createElement("div");
@@ -1446,9 +1459,9 @@ function abrir_ventana_probabilidades() {
             const IMAGEN = document.createElement("img");
             const PROBABILIDAD = document.createElement("p");
             CONTENEDOR.classList.add("caja_probabilidad_arma");
-            TITULO.textContent = CLAVE;
-            IMAGEN.src = objetos[CLAVE];
-            PROBABILIDAD.textContent = VALOR + parseFloat(suerte.toFixed(2)) + "%";
+            TITULO.textContent = drop.nombre;
+            IMAGEN.src = objetos[drop.nombre];
+            PROBABILIDAD.textContent = drop.prob + parseFloat(suerte.toFixed(2)) + "%";
             CONTENEDOR_CENTRAL.appendChild(IMAGEN);
             CONTENEDOR_CENTRAL.appendChild(PROBABILIDAD);
             CONTENEDOR.appendChild(TITULO);
@@ -1489,14 +1502,14 @@ function mostrar_mensaje(mensaje, tiempo, tipo = "") {
     MENSAJES.appendChild(MENSAJE);
     setTimeout(() => {
         MENSAJE.remove();
-    },tiempo);
+    }, tiempo);
 }
 
 //Función encargada de aumentar la dificultad al finalizar una fase y crear una nueva fase posterior
 
 function aumento_fase() {
     tiempo_en_curso = false;
-    mostrar_mensaje("Fase " + FASES.fase_actual + " completada" , 5000, "importante");
+    mostrar_mensaje("Fase " + FASES.fase_actual + " completada", 5000, "importante");
     setTimeout(() => {
         mostrar_mensaje("velocidad de enemigos + 20%", 4000);
         mostrar_mensaje("spawn de enemigos + 20%", 4000);

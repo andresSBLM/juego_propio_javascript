@@ -176,15 +176,16 @@
         //PROBABILIDADES DROPS (1-100)
         var incremento_suerte;
         var suerte = 0;
-        const DROPS = {"plasm_canon": 100, "vendas":10, "granada":59, "escudo": 10};
-        const MAX_VENDAS = 10;
-        const MAX_GRANADAS = 30;
-        const MAX_PLASM_CANON = 20;
-        const MAX_ESCUDO = 3;
+        const DROPS = [
+            {"nombre":"plasm_canon", "prob": 100, "fase": 5, "maximo":20},
+            {"nombre": "vendas", "prob":10, "fase":0, "maximo": 10},
+            {"nombre":"granada","prob":59, "fase":10, "maximo":30},
+            {"nombre":"escudo", "prob": 10, "fase": 2, "maximo":3}
+        ];
         const MAX_OBJETOS = 1;
 
         //FUNCIONES PARA EL INICIO DE LA PARTIDA
-        cargar_dificultad(IMPOSIBLE);
+        cargar_dificultad(FACIL);
         SUERTE.textContent = suerte;
         const CONTENEDOR = document.getElementById("contenedor_principal");
         CONTENEDOR.style.gridTemplateColumns = `repeat(${TAMAÑO}, minmax(0, 1fr))`;
