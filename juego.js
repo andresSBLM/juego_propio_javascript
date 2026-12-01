@@ -208,7 +208,7 @@ function verdelante(ejex, ejey) {
             ELEMENTO.removeAttribute("id");
             ELEMENTO.textContent = TEXTO;
             partida[ejey][ejex] = TEXTO;
-            inventario.push({ "nombre": 'pistola', "ruta": objetos.pistola, "cantidad": 1, "maximo": MAX_OBJETOS });
+            inventario.push({ "nombre": 'pistola', "ruta": objetos.pistola, "cantidad": "∞", "maximo": MAX_OBJETOS });
             cargar_inventario();
             mensajes_inicio();
             break;
@@ -913,6 +913,9 @@ function cargar_inventario() {
         const CANTIDAD = SLOTS_INVENTARIO[x].querySelector(".cantidad");
         if (OBJETO.cantidad == OBJETO.maximo) {
             CANTIDAD.classList.add("full");
+        }
+        if (OBJETO.cantidad == MAX_OBJETOS) {
+            CANTIDAD.classList.add("infinito");
         }
 
         CANTIDAD.textContent = OBJETO.cantidad;
