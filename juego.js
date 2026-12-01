@@ -1464,9 +1464,15 @@ function abrir_ventana_probabilidades() {
             const IMAGEN = document.createElement("img");
             const PROBABILIDAD = document.createElement("p");
             CONTENEDOR.classList.add("caja_probabilidad_arma");
-            TITULO.textContent = drop.nombre;
-            IMAGEN.src = objetos[drop.nombre];
-            PROBABILIDAD.textContent = drop.prob + parseFloat(suerte.toFixed(2)) + "%";
+            if (drop.fase <= FASES.fase_actual) {
+                PROBABILIDAD.textContent = drop.prob + parseFloat(suerte.toFixed(2)) + "%";
+                TITULO.textContent = drop.nombre;
+                IMAGEN.src = objetos[drop.nombre];
+            } else {
+                PROBABILIDAD.textContent = "Desbloqueado en fase " + drop.fase;
+                TITULO.textContent = "Desconocido";
+                IMAGEN.src = "img/desconocido.jpeg";
+            }
             CONTENEDOR_CENTRAL.appendChild(IMAGEN);
             CONTENEDOR_CENTRAL.appendChild(PROBABILIDAD);
             CONTENEDOR.appendChild(TITULO);
@@ -1539,10 +1545,6 @@ function aumento_fase() {
         ratio_spawneo *= 0.8;
         velocidad_fuego *= 0.8;
         velocidad_spawn_fuego *= 0.8;
-        console.log(velocidad_enemigo);
-        console.log(velocidad_fuego);
-        console.log(ratio_spawneo);
-        console.log(velocidad_spawn_fuego);
         aparecen_enemigos = true;
         el_fuego_crece = true;
         tiempo_en_curso = true;
@@ -1554,3 +1556,4 @@ function aumento_fase() {
     }, 10000);
     FASES["fase" + FASE] = TIEMPO_FASE + 10;
 }
+
