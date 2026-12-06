@@ -64,6 +64,10 @@
             <p>Sobrevive: </p>
             <p id="tiempo_fase">0 seg</p>
         </div>
+        <div id="div_lucky">
+            <img src="img/lucky.png" alt="">
+            <p id="numero_lucky">0</p>
+        </div>
     <section id="marcadores_muerte">
         <div id="enemigos_derrotados">
             <img src="img/muerte.png" id="icono_muertes">
@@ -118,6 +122,7 @@
         const FASE_ACTUAL = document.getElementById("fase_actual");
         const INFO_PROBABILIDAD = document.getElementById("info_probabilidad");
         const MENSAJES = document.getElementById("mensajes");
+        const NUMERO_LUCKY = document.getElementById("numero_lucky");
 
 
         //VARIABLES PRINCIPALES
@@ -149,6 +154,7 @@
         var ventana_pulsada = false;
         var tiempo_en_curso = false;
         var derrotado = false;
+        var numero_lucky = 0;
 
         //MODOS DE DIFICULTAD
         const FACIL = {"velocidad_fuego": 25000, "velocidad_spawn_fuego": 5000, "velocidad_enemigo":5000, "ratio_spawneo": 5000, "incremento_suerte": 0.1};
@@ -157,7 +163,7 @@
         const IMPOSIBLE = {"velocidad_fuego": 5000, "velocidad_spawn_fuego": 1000, "velocidad_enemigo":1000, "ratio_spawneo": 1000,"incremento_suerte": 2};
         
         //VARIABLES FASES
-        const MAX_TIEMPO_FASE = 20;
+        const MAX_TIEMPO_FASE = 5;
         const MIN_TIEMPO_FASE = 1;
         var duracion_fase;
         var contador_tiempo_fase;

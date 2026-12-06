@@ -96,13 +96,14 @@ function spawnear_jugador() {
 function mensajes_inicio() {
     calcular_nuevo_tiempo_fase();
     TIEMPO_FASE.textContent = duracion_fase + " seg";
+    var tiempo_actual = 0;
     mostrar_mensaje("Sobrevive durante " + duracion_fase + " segundos", 2000, "sobrevive");
-
-    for (let x = 1; x <= 5; x++) {
+    for (let x = 0; x <= 5; x++) {
+        tiempo_actual += 1000;
         setTimeout(() => {
             switch (x) {
-                case 2:
-                    mostrar_mensaje("El juego empieza en...", 1000, "importante");
+                case 1:
+                    mostrar_mensaje("El juego empieza en...", 2000, "importante");
                     break;
                 case 3:
                     mostrar_mensaje("3", 1000, "titulo");
@@ -114,7 +115,7 @@ function mensajes_inicio() {
                     mostrar_mensaje("1", 1000, "titulo");
                     break;
             }
-        }, 1000 * x);
+        }, tiempo_actual);
     }
     setTimeout(() => {
         FASES["fase1"] = duracion_fase;
@@ -126,7 +127,7 @@ function mensajes_inicio() {
         spawnear_enemigo_directo();
         for (let x = 0; x <= 4; x++)spawnear_fuego();
         for (let x = 0; x <= 4; x++)spawnear_fuego_directo();
-    }, 6000);
+    }, tiempo_actual + 1000);
 }
 
 
@@ -772,6 +773,7 @@ function esparcir_fuego() {
                                 case VENDAS:
                                 case PLASM_CANON:
                                 case ESCUDO:
+                                case IMAN:
                                     ELEMENTO.removeAttribute("id");
                                     break;
                                 case PLASM_BULLET:
@@ -1009,6 +1011,7 @@ function verdelante_enemigo(ejex, ejey) {
         case PLASM_CANON:
         case GRANADA:
         case PISTOLA:
+        case IMAN:
             sumar_fuego();
             return true;
         default:
@@ -1538,6 +1541,9 @@ function mostrar_mensaje(mensaje, tiempo, tipo = "") {
         case "sobrevive":
             MENSAJE.classList.add("sobrevive");
             break;
+        case "lucky":
+            MENSAJE.classList.add("lucky");
+            break;
         default:
             MENSAJE.classList.add("normal");
     }
@@ -1560,7 +1566,6 @@ function aumento_fase() {
     var nuevo_aumento_rasgo = calcular_aumento_rasgo();
 
     calcular_nuevo_tiempo_fase();
-    mostrar_mensaje("Fase " + FASES.fase_actual + " completada", 6000, "importante");
 
     FASES.fase_actual++;
     const FASE = FASES.fase_actual;
@@ -1601,27 +1606,45 @@ function aumento_fase() {
 
     for (let drop of DROPS) {
         if (drop.fase === FASES.fase_actual) {
+            tiempo_mensaje_actual += tiempo_entre_mensajes;
             setTimeout(() => {
                 mostrar_mensaje("Nuevo item desbloqueado: " + (drop.nombre).toUpperCase(), 4000, "especial")
             }, tiempo_mensaje_actual);
         }
     }
+
+    for (let x = 0; x < numero_lucky; x ++) {
+        tiempo_mensaje_actual += tiempo_entre_mensajes;
+        const NUMERO_RANDOM_LUCKY = Math.floor(Math.random() * 4);
+
+        setTimeout(() => {
+            mostrar_mensaje("", 4000, "lucky")
+        }, tiempo_mensaje_actual);
+    }
+
+    tiempo_mensaje_actual += 5000;
+    mostrar_mensaje("Fase " + FASES.fase_actual + " completada", tiempo_mensaje_actual, "importante");
     setTimeout(() => {
         TIEMPO_FASE.textContent = duracion_fase + " seg";
         mostrar_mensaje("Sobrevive durante " + duracion_fase + " segundos", 2000, "sobrevive");
-    }, 6000);
+    }, tiempo_mensaje_actual);
+    tiempo_mensaje_actual += 2000;
     setTimeout(() => {
         mostrar_mensaje("Comenzando fase " + FASES.fase_actual + " en....", 2000, "importante");
-    }, 8000);
+    }, tiempo_mensaje_actual);
+    tiempo_mensaje_actual += 2000;
     setTimeout(() => {
         mostrar_mensaje("3", 1000, "titulo");
-    }, 10000);
+    }, tiempo_mensaje_actual);
+    tiempo_mensaje_actual += 1000;
     setTimeout(() => {
         mostrar_mensaje("2", 1000, "titulo");
-    }, 11000);
+    }, tiempo_mensaje_actual);
+    tiempo_mensaje_actual += 1000;
     setTimeout(() => {
         mostrar_mensaje("1", 1000, "titulo");
-    }, 12000);
+    }, tiempo_mensaje_actual);
+    tiempo_mensaje_actual += 1000;
     setTimeout(() => {
         aparecen_enemigos = true;
         el_fuego_crece = true;
@@ -1633,11 +1656,13 @@ function aumento_fase() {
         esparcir_fuego();
         for (let x = 0; x <= 4; x++)spawnear_fuego();
         for (let x = 0; x <= 4; x++)spawnear_fuego_directo();
-    }, 13000);
+    }, tiempo_mensaje_actual);
     TIEMPO.classList.remove("tiempo_cumplido");
     FASES["fase" + FASE] = TIEMPO_ANTERIOR_FASE + duracion_fase;
     actualizar_ventana_probabilidades();
     FASE_ACTUAL.textContent = FASES.fase_actual;
+    numero_lucky = 0;
+    NUMERO_LUCKY.textContent = numero_lucky;
 }
 
 // * Funcion de calcula el tiempo que durará la próxima fase

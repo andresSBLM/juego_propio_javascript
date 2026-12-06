@@ -422,6 +422,10 @@
     text-shadow: 1px 1px 3px rgb(115, 113, 113);
 }
 
+#div_tiempo p {
+    font-size: 1.2rem;
+}
+
 #div_tiempo .tiempo_cumplido {
     color: red;
 }
@@ -440,6 +444,10 @@
     text-shadow: 1px 1px 2px rgb(255, 251, 251);
 }
 
+#div_fase_actual p {
+    font-size: 1.5rem;
+}
+
 #div_tiempo_fase {
     background: linear-gradient(red, black);
     display: grid;
@@ -452,6 +460,27 @@
         inset -3px -3px 3px rgb(0, 0, 0);
     color: rgb(255, 255, 255);
     text-shadow: 1px 1px 2px rgb(255, 255, 255);
+}
+
+#div_lucky {
+    background: linear-gradient(rgb(255, 230, 0), rgb(255, 255, 255));
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 2px;
+    padding: 10px;
+    font-weight: bold;
+    border-radius: 10px;
+    box-shadow: inset 3px 3px 3px rgb(255, 227, 86),
+        inset -3px -3px 3px rgb(179, 155, 1);
+    color: rgb(0, 0, 0);
+    text-shadow: 1px 1px 2px rgb(248, 252, 0);
+    font-size: 2rem;
+}
+
+#div_lucky img {
+    width: 40px;
+    height: 40px;
 }
 
 
@@ -581,15 +610,13 @@
 }
 
 #mensajes .normal {
-    background:linear-gradient(90deg, rgb(149, 238, 228) 50%, rgb(3, 168, 245) 100%);
-    filter: drop-shadow(2px 2px  2px rgb(0, 0, 0));
-    background-clip: text;
-    color: transparent;
+    color: white;
+    filter: drop-shadow(2px 2px  0px rgb(0, 0, 0));
 }
 
 #mensajes .mensaje_importante {
-    background:linear-gradient(90deg, rgb(222, 246, 105),rgb(245, 190, 10), rgb(241, 73, 6), rgb(249, 3, 3));
-    filter: drop-shadow(2px 2px 2px rgb(255, 255, 255));
+    background: repeating-radial-gradient(rgb(255, 255, 255), rgb(7, 251, 255), blue);
+    filter: drop-shadow(2px 2px 0px rgb(2, 57, 255));
     background-clip: text;
     color: transparent;
     font-size: 4rem;
@@ -600,12 +627,13 @@
     background: repeating-linear-gradient(-45deg, rgb(29, 233, 209) 20px, blue 40px, rgb(29, 233, 209) 60px);
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(2px 2px 2px blue);
+    filter: drop-shadow(2px 2px 0px blue);
 }
 
 #mensajes .especial {
-    background:linear-gradient(90deg, rgb(235, 7, 7),rgb(245, 190, 10), rgb(238, 6, 161), rgb(10, 21, 221));
-    filter: drop-shadow(2px 2px 2px rgb(255, 255, 255));
+    width: fit-content;
+    background: linear-gradient(blue 0 50%, white 50% 100%);
+    filter: drop-shadow(2px 2px 0px rgb(10, 1, 63));
     background-clip: text;
     color: transparent;
     font-size: 3rem;
@@ -615,6 +643,15 @@
 #mensajes .sobrevive {
     background:linear-gradient(rgb(235, 7, 7),black);
     filter: drop-shadow(1px 1px 1px rgb(255, 254, 254));
+    background-clip: text;
+    color: transparent;
+    font-size: 3rem;
+    text-align: center;
+}
+
+#mensajes .lucky {
+    background:linear-gradient(rgb(246, 255, 0),rgb(255, 255, 255));
+    filter: drop-shadow(1px 1px 1px rgb(0, 0, 0));
     background-clip: text;
     color: transparent;
     font-size: 3rem;
