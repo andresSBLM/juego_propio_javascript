@@ -51,11 +51,20 @@
             <span class="cantidad"></span>
         </div>
     </section>
-    <section id="marcadores">
+    <section id="marcadores_tiempo">
         <div id="div_tiempo">
             <p>Tiempo: </p>
             <p id="tiempo"></p>
         </div>
+        <div id="div_fase_actual">
+            <p>Fase: </p>
+            <p id="fase_actual">0</p>
+        </div>
+        <div id="div_tiempo_fase">
+            <p>Sobrevive: </p>
+            <p id="tiempo_fase">0 seg</p>
+        </div>
+    <section id="marcadores_muerte">
         <div id="enemigos_derrotados">
             <img src="img/muerte.png" id="icono_muertes">
             <p id="numero_enemigos"></p>
@@ -104,6 +113,8 @@
         const TIEMPO = document.getElementById("tiempo");
         const ENEMIGOS = document.getElementById("numero_enemigos");
         const SUERTE = document.getElementById("cantidad_suerte");
+        const TIEMPO_FASE = document.getElementById("tiempo_fase");
+        const FASE_ACTUAL = document.getElementById("fase_actual");
         const INFO_PROBABILIDAD = document.getElementById("info_probabilidad");
         const MENSAJES = document.getElementById("mensajes");
 
@@ -136,6 +147,7 @@
         var ventana_pulsada = false;
         var tiempo_en_curso = false;
         var jugador_camina = true;
+        var derrotado = false;
 
         //MODOS DE DIFICULTAD
         const FACIL = {"velocidad_fuego": 25000, "velocidad_spawn_fuego": 5000, "velocidad_enemigo":5000, "ratio_spawneo": 5000, "incremento_suerte": 0.1};
@@ -144,7 +156,10 @@
         const IMPOSIBLE = {"velocidad_fuego": 5000, "velocidad_spawn_fuego": 1000, "velocidad_enemigo":1000, "ratio_spawneo": 1000,"incremento_suerte": 2};
         
         //VARIABLES 1º FASE
-        const FASES = {"fase_actual": 0, "fase0":10};
+        const MAX_TIEMPO_FASE = 5;
+        const MIN_TIEMPO_FASE = 1;
+        var duracion_fase;
+        const FASES = {"fase_actual": 0};
 
         //VARIABLES DE LOS ENEMIGOS 
         var id_enemigo = 1;
@@ -177,10 +192,10 @@
         var incremento_suerte;
         var suerte = 0;
         const DROPS = [
-            {"nombre":"plasm_canon", "prob": 100, "fase": 5, "maximo":20},
-            {"nombre": "vendas", "prob":10, "fase":0, "maximo": 10},
-            {"nombre":"granada","prob":59, "fase":10, "maximo":30},
-            {"nombre":"escudo", "prob": 10, "fase": 2, "maximo":3}
+            {"nombre":"plasm_canon", "prob": 100, "fase": 5, "maximo":20, "suerte": 0},
+            {"nombre": "vendas", "prob":10, "fase":0, "maximo": 10, "suerte":0},
+            {"nombre":"granada","prob":59, "fase":10, "maximo":30, "suerte":0},
+            {"nombre":"escudo", "prob": 10, "fase": 2, "maximo":3, "suerte":0}
         ];
         const MAX_OBJETOS = "∞";
 

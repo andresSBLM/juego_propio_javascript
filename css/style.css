@@ -391,20 +391,6 @@
             #4fc3f7 calc(20px));
 }
 
-#div_tiempo {
-    background-color: rgb(255, 255, 255);
-    display: flex;
-    gap: 10px;
-    padding: 10px;
-    text-align: center;
-    font-weight: bold;
-    border-radius: 10px;
-    box-shadow: inset 3px 3px 3px rgb(235, 235, 235),
-        inset -3px -3px 3px rgb(73, 79, 82);
-    color: rgb(255, 255, 255);
-    text-shadow: 1px 1px 3px rgb(0, 0, 0);
-}
-
 #principal .enemigo {
     background-image: url(../img/enemigo.png);
     background-position: center;
@@ -412,7 +398,65 @@
     background-size: contain;
 }
 
-#marcadores {
+#marcadores_tiempo {
+    display: flex;
+    gap: 5px;
+    flex-direction: column;
+    position: fixed;
+    top: 20px;
+    left: 5px;
+    width: 130px;
+}
+
+#div_tiempo {
+    background-color: rgb(255, 255, 255);
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    justify-content: space-evenly;
+    font-weight: bold;
+    border-radius: 10px;
+    box-shadow: inset 3px 3px 3px rgb(235, 235, 235),
+        inset -3px -3px 3px rgb(73, 79, 82);
+    color: rgb(0, 0, 0);
+    text-shadow: 1px 1px 3px rgb(115, 113, 113);
+}
+
+#div_tiempo .tiempo_cumplido {
+    color: red;
+}
+
+#div_fase_actual {
+    background: linear-gradient(pink, purple);
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    justify-content: space-evenly;
+    font-weight: bold;
+    border-radius: 10px;
+    box-shadow: inset 3px 3px 3px pink,
+        inset -3px -3px 3px purple;
+    color: rgb(49, 2, 40);
+    text-shadow: 1px 1px 2px rgb(255, 251, 251);
+}
+
+#div_tiempo_fase {
+    background: linear-gradient(red, black);
+    display: grid;
+    place-items: center;
+    gap: 2px;
+    padding: 10px;
+    font-weight: bold;
+    border-radius: 10px;
+    box-shadow: inset 3px 3px 3px rgb(247, 24, 24),
+        inset -3px -3px 3px rgb(0, 0, 0);
+    color: rgb(255, 255, 255);
+    text-shadow: 1px 1px 2px rgb(255, 255, 255);
+}
+
+
+
+#marcadores_muerte {
     display: flex;
     gap: 5px;
     flex-direction: column;
@@ -424,23 +468,23 @@
 
 #enemigos_derrotados {
     display: flex;
-    background-color: rgb(192, 6, 6);
+    background: linear-gradient(rgb(248, 79, 79), rgb(255, 0, 0));
     padding: 10px;
     justify-content: space-evenly;
     border-radius: 10px;
     box-shadow: inset 3px 3px 3px rgb(247, 29, 29),
         inset -3px -3px 3px rgb(139, 1, 1);
-    color: rgb(255, 255, 255);
+    color: rgb(0, 0, 0);
     font-size: 1.25rem;
     font-weight: bold;
-    text-shadow: 2px 2px 2px red;
+    text-shadow: 1px 1px 2px rgb(94, 2, 2);
 }
 
 #icono_muertes {
     background-position: center;
     background-repeat: no-repeat;
     background-size: contain;
-    filter: drop-shadow(1px 1px 1px rgb(244, 239, 239));
+    filter: drop-shadow(1px 1px 2px rgb(90, 2, 2));
     width: 20px;
     height: 20px;
     align-self: center;
@@ -449,7 +493,7 @@
 #suerte {
     display: flex;
     align-items: center;
-    background-color: rgb(94, 255, 0);
+    background: linear-gradient(rgb(94, 255, 0), green);
     padding: 10px;
     justify-content: space-between;
     border-radius: 10px;
@@ -458,14 +502,14 @@
     color: rgb(5, 78, 2);
     font-size: 1.25rem;
     font-weight: bold;
-    text-shadow: 2px 2px 2px rgb(191, 250, 164);
+    text-shadow: 1px 1px 2px rgb(191, 250, 164);
 }
 
 #icono_suerte {
     background-position: center;
     background-repeat: no-repeat;
     background-size: contain;
-    filter: drop-shadow(1px 1px 1px rgb(56, 255, 1));
+    filter: drop-shadow(1px 1px 1px rgb(0, 0, 0));
     width: 20px;
     height: 20px;
 }
@@ -474,7 +518,7 @@
     background-position: center;
     background-repeat: no-repeat;
     background-size: contain;
-    filter: drop-shadow(1px 1px 1px rgb(56, 255, 1));
+    filter: drop-shadow(1px 1px 1px rgb(0, 0, 0));
     width: 20px;
     height: 20px;
     border-radius: 20px;
@@ -524,21 +568,21 @@
 
 #mensajes {
     position: fixed;
-    top: -10vh;
-    left: 0;
+    top: 50vh;
+    left: 50vw;
+    transform: translate(-50%, -50%);
     background:linear-gradient(90deg, rgb(6, 251, 177), rgb(159, 251, 238), white, aqua);
     filter: drop-shadow(2px 2px 2px blue);
     font-weight: bold;
     font-size: 2rem;
     z-index: 2;
-    width: 100vw;
     background-clip: text;
     color: transparent;
-    height: 100vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    width: 100%;
 }
 
 #mensajes .mensaje_importante {
@@ -551,4 +595,13 @@
 
 #mensajes .titulo {
     font-size: 6rem;
+}
+
+#mensajes .especial {
+    background:linear-gradient(90deg, rgb(235, 7, 7),rgb(245, 190, 10), rgb(238, 6, 161), rgb(10, 21, 221));
+    filter: drop-shadow(2px 2px 2px rgb(255, 255, 255));
+    background-clip: text;
+    color: transparent;
+    font-size: 3rem;
+    text-align: center;
 }
