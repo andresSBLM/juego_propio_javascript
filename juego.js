@@ -95,26 +95,29 @@ function spawnear_jugador() {
 // TODO: Función encargada de mostrar los mensajes inciales en pantalla y configurar el estado inicial de la partida
 function mensajes_inicio() {
     calcular_nuevo_tiempo_fase();
-    for (let x = 0; x < 5; x++) {
+    
+    mostrar_mensaje("Sobrevive durante " + duracion_fase + " segundos", 2000, "sobrevive");
+
+    for (let x = 1; x <= 5; x++) {
         setTimeout(() => {
             switch (x) {
-                case 1:
+                case 2:
                     mostrar_mensaje("El juego empieza en...", 1000, "importante");
                     break;
-                case 2:
+                case 3:
                     mostrar_mensaje("3", 1000, "titulo");
                     break;
-                case 3:
+                case 4:
                     mostrar_mensaje("2", 1000, "titulo");
                     break;
-                case 4:
+                case 5:
                     mostrar_mensaje("1", 1000, "titulo");
                     break;
             }
         }, 1000 * x);
     }
     setTimeout(() => {
-        FASES["fase0"] = duracion_fase;
+        FASES["fase1"] = duracion_fase;
         tiempo_en_curso = true;
         aparecen_enemigos = true;
         el_fuego_crece = true;
@@ -123,7 +126,7 @@ function mensajes_inicio() {
         spawnear_enemigo_directo();
         for (let x = 0; x <= 4; x++)spawnear_fuego();
         for (let x = 0; x <= 4; x++)spawnear_fuego_directo();
-    }, 5000);
+    }, 6000);
 }
 
 
@@ -1116,7 +1119,6 @@ function dropear_objeto(ejex, ejey) {
             } else if (drop.fase > FASES.fase_actual) {
                 continue;
             } else if ((parseInt(PROB) + SUERTE) > NUMERO_RANDOM) {
-                console.log(drop.fase , FASES.fase_actual);
                 numeros_posibles.push(NUMEROS_PROPIOS[NOMBRE]);
             }
         }
@@ -1504,6 +1506,10 @@ function mostrar_mensaje(mensaje, tiempo, tipo = "") {
             break;
         case "especial":
             MENSAJE.classList.add("especial");
+            break;
+        case "sobrevive":
+            MENSAJE.classList.add("sobrevive");
+            break;
     }
     MENSAJES.appendChild(MENSAJE);
     setTimeout(() => {
@@ -1514,65 +1520,89 @@ function mostrar_mensaje(mensaje, tiempo, tipo = "") {
 // ! Función encargada de aumentar la dificultad al finalizar una fase y crear una nueva fase posterior
 function aumento_fase() {
     tiempo_en_curso = false;
-    mostrar_mensaje("Fase " + FASES.fase_actual + " completada", 5000, "importante");
+
+    const TIEMPO_FASE = FASES["fase" + FASES.fase_actual];
+
     var array_mejoras_enemigos = [];
+    var array_mensajes = [];
+    var tiempo_entre_mensajes = 200;
+    var tiempo_mensaje_actual = tiempo_entre_mensajes;
+    var nuevo_aumento_rasgo = calcular_aumento_rasgo();
+
+    calcular_nuevo_tiempo_fase();
+    mostrar_mensaje("Fase " + FASES.fase_actual + " completada", 6000, "importante");
+    
+    FASES.fase_actual++;
+    const FASE = FASES.fase_actual;
+    
     for (let x = 0; x < 4; x++) {
         const NUMERO = Math.floor(Math.random() * 4);
         if (!array_mejoras_enemigos.includes(NUMERO)) {
             array_mejoras_enemigos.push(NUMERO);
         }
     }
+    if (array_mejoras_enemigos.includes(0)) {
+        array_mensajes.push("spawn de enemigos " + nuevo_aumento_rasgo + "%");
+        ratio_spawneo *= 1 - (nuevo_aumento_rasgo / 100) ;
+        nuevo_aumento_rasgo = calcular_aumento_rasgo();
+    }
+    if (array_mejoras_enemigos.includes(1)) {
+        array_mensajes.push("velocidad de enemigos " + nuevo_aumento_rasgo + "%");
+        velocidad_enemigo *= 1 - (nuevo_aumento_rasgo / 100) ;
+        nuevo_aumento_rasgo = calcular_aumento_rasgo();
+    }
+    if (array_mejoras_enemigos.includes(2)) {
+        array_mensajes.push("Velocidad de expansión del fuego " + nuevo_aumento_rasgo + "%");
+        velocidad_fuego *= 1 - (nuevo_aumento_rasgo / 100) ;
+        nuevo_aumento_rasgo = calcular_aumento_rasgo();
+    }
+    if (array_mejoras_enemigos.includes(3)) {
+        array_mensajes.push("Velocidad de spawn de fuego en bordes " + nuevo_aumento_rasgo + "%");
+        velocidad_spawn_fuego *= 1 - (nuevo_aumento_rasgo / 100) ;
+        nuevo_aumento_rasgo = calcular_aumento_rasgo();
+    }
+
+    for (let x = 0; x <= array_mensajes.length; x++) {
+        tiempo_mensaje_actual += tiempo_entre_mensajes;
+        setTimeout(() => {
+            mostrar_mensaje(array_mensajes[x], 4000);
+        }, tiempo_mensaje_actual);
+    }
+
+    for (let drop of DROPS) {
+        if (drop.fase === FASES.fase_actual) {
+            setTimeout(() => {
+                mostrar_mensaje("Nuevo item desbloqueado: " + (drop.nombre).toUpperCase(), 4000, "especial")
+            }, tiempo_mensaje_actual);
+        }
+    }
     setTimeout(() => {
-        if (array_mejoras_enemigos.includes(0)) {
-            mostrar_mensaje("spawn de enemigos + 20%", 4000);
-            ratio_spawneo *= 0.8;
-        }
-        if (array_mejoras_enemigos.includes(1)) {
-            mostrar_mensaje("velocidad de enemigos + 20%", 4000);
-            velocidad_enemigo *= 0.8;
-        }
-        if (array_mejoras_enemigos.includes(2)) {
-            mostrar_mensaje("Velocidad de expansión del fuego + 20%", 4000);
-            velocidad_fuego *= 0.8;
-        }
-        if (array_mejoras_enemigos.includes(3)) {
-            mostrar_mensaje("Velocidad de spawn de fuego en bordes + 20%", 4000);
-            velocidad_spawn_fuego *= 0.8;
-        }
-        for (let drop of DROPS) {
-            if (drop.fase === FASES.fase_actual) {
-                setTimeout(() => {
-                    mostrar_mensaje("Nuevo item desbloqueado: " + (drop.nombre).toUpperCase(),3000,"especial")
-                }, 1000);
-            }
-        }
-    }, 1000);
-    const TIEMPO_FASE = FASES["fase" + FASES.fase_actual];
-    FASES.fase_actual++;
-    const FASE = FASES.fase_actual;
+        mostrar_mensaje("Sobrevive durante " + duracion_fase + " segundos", 2000, "sobrevive");
+    }, 6000);
     setTimeout(() => {
         mostrar_mensaje("Comenzando fase " + FASES.fase_actual + " en....", 2000, "importante");
-    }, 5000);
-    setTimeout(() => {
-        mostrar_mensaje("3", 1000, "titulo");
-    }, 7000);
-    setTimeout(() => {
-        mostrar_mensaje("2", 1000, "titulo");
     }, 8000);
     setTimeout(() => {
+        mostrar_mensaje("3", 1000, "titulo");
+    }, 10000);
+    setTimeout(() => {
+        mostrar_mensaje("2", 1000, "titulo");
+    }, 11000);
+    setTimeout(() => {
         mostrar_mensaje("1", 1000, "titulo");
-    }, 9000);
+    }, 12000);
     setTimeout(() => {
         aparecen_enemigos = true;
         el_fuego_crece = true;
         tiempo_en_curso = true;
+        tiempo_de_juego++;
+        TIEMPO.textContent = tiempo_de_juego;
         spawnear_enemigo();
         spawnear_enemigo_directo();
         esparcir_fuego();
         for (let x = 0; x <= 4; x++)spawnear_fuego();
         for (let x = 0; x <= 4; x++)spawnear_fuego_directo();
-    }, 10000);
-    calcular_nuevo_tiempo_fase();
+    }, 13000);
     TIEMPO.classList.remove("tiempo_cumplido");
     FASES["fase" + FASE] = TIEMPO_FASE + duracion_fase;
     actualizar_ventana_probabilidades();
@@ -1585,4 +1615,11 @@ function calcular_nuevo_tiempo_fase() {
     if (RANDOM < MIN_TIEMPO_FASE) return calcular_nuevo_tiempo_fase();
     duracion_fase = RANDOM;
     TIEMPO_FASE.textContent = RANDOM + " seg";
+}
+
+//* Función encargada de calcular el proximo aumento de un rasgo, devuelve el número calculado
+function calcular_aumento_rasgo() {
+    const NUMERO = Math.floor(Math.random() * MAX_PROB_AUMENTO_RASGO + 1);
+    if (NUMERO < MIN_PROB_AUMENTO_RASGO) return calcular_aumento_rasgo();
+    return NUMERO;
 }
