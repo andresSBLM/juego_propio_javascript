@@ -570,18 +570,21 @@
     top: 40vh;
     left: 50vw;
     transform: translate(-50%, -50%);
-    background:linear-gradient(90deg, rgb(6, 251, 177), rgb(159, 251, 238), white, aqua);
-    filter: drop-shadow(2px 2px 2px blue);
     font-weight: bold;
     font-size: 2rem;
     z-index: 2;
-    background-clip: text;
-    color: transparent;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     width: 100%;
+}
+
+#mensajes .normal {
+    background:linear-gradient(90deg, rgb(149, 238, 228) 50%, rgb(3, 168, 245) 100%);
+    filter: drop-shadow(2px 2px  2px rgb(0, 0, 0));
+    background-clip: text;
+    color: transparent;
 }
 
 #mensajes .mensaje_importante {
@@ -594,6 +597,10 @@
 
 #mensajes .titulo {
     font-size: 6rem;
+    background: repeating-linear-gradient(-45deg, rgb(29, 233, 209) 20px, blue 40px, rgb(29, 233, 209) 60px);
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(2px 2px 2px blue);
 }
 
 #mensajes .especial {
@@ -612,4 +619,11 @@
     color: transparent;
     font-size: 3rem;
     text-align: center;
+}
+
+#id_iman {
+    background: linear-gradient(rgba(255, 255, 255, 0.268), rgba(0, 0, 255, 0.242)), url(../img/iman.png);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
 }

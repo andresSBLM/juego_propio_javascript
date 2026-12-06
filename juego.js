@@ -95,7 +95,7 @@ function spawnear_jugador() {
 // TODO: Función encargada de mostrar los mensajes inciales en pantalla y configurar el estado inicial de la partida
 function mensajes_inicio() {
     calcular_nuevo_tiempo_fase();
-    
+    TIEMPO_FASE.textContent = duracion_fase + " seg";
     mostrar_mensaje("Sobrevive durante " + duracion_fase + " segundos", 2000, "sobrevive");
 
     for (let x = 1; x <= 5; x++) {
@@ -193,7 +193,7 @@ function verdireccion() {
     protagonista.style.transform = `rotate(${g}deg)`;
 }
 
-// * Funcion encargada de comprobar y devolver que hay delante del proximo movimiento
+// TODO:Funcion encargada de comprobar y devolver que hay delante del proximo movimiento
 function verdelante(ejex, ejey) {
     var avanzar = true;
     const OBJETO = partida[ejey][ejex];
@@ -221,9 +221,7 @@ function verdelante(ejex, ejey) {
             const EL_PLASM_CANON = inventario.find(o => o.nombre == "plasm_canon");
             const CANTIDAD_MAX_P = DROPS.find(o => o.nombre == "plasm_canon").maximo;
             if (EL_PLASM_CANON) {
-                if (EL_PLASM_CANON.cantidad < CANTIDAD_MAX_P) {
-                    EL_PLASM_CANON.cantidad = CANTIDAD_MAX_P;
-                }
+                EL_PLASM_CANON.cantidad = CANTIDAD_MAX_P;
             } else {
                 inventario.push({ "nombre": 'plasm_canon', "ruta": objetos.plasm_canon, "cantidad": 20, "maximo": CANTIDAD_MAX_P });
             }
@@ -259,6 +257,20 @@ function verdelante(ejex, ejey) {
                 }
             } else {
                 inventario.push({ "nombre": 'granada', "ruta": objetos.granada, "cantidad": 5, "maximo": CANTIDAD_MAX_G });
+            }
+            cargar_inventario();
+            break;
+        case IMAN:
+            avanzar = false;
+            ELEMENTO.removeAttribute("id");
+            ELEMENTO.textContent = TEXTO;
+            partida[ejey][ejex] = TEXTO;
+            const EL_IMAN = inventario.find(o => o.nombre === "iman");
+            const CANTIDAD_MAX_I = DROPS.find(o => o.nombre == "iman").maximo;
+            if (EL_IMAN) {
+                EL_IMAN.cantidad = 3;
+            } else {
+                inventario.push({ "nombre": 'iman', "ruta": objetos.iman, "cantidad": 3, "maximo": CANTIDAD_MAX_I });
             }
             cargar_inventario();
             break;
@@ -535,6 +547,8 @@ document.addEventListener('keydown', (event) => {
                     comprobar_vida();
                     cargar_inventario()
                 }
+            } else if (equipado == "iman") {
+                usar_iman();
             }
             break;
     }
@@ -923,6 +937,8 @@ function avanzar_tiempo() {
     if (!tiempo_en_curso) return;
     tiempo_de_juego++;
     TIEMPO.textContent = tiempo_de_juego;
+    contador_tiempo_fase--;
+    TIEMPO_FASE.textContent = contador_tiempo_fase + " seg";
     if (tiempo_de_juego >= FASES["fase" + FASES.fase_actual]) {
         if (!tiempo_maximo_fase) {
             TIEMPO.classList.add("tiempo_cumplido");
@@ -931,6 +947,7 @@ function avanzar_tiempo() {
         aparecen_enemigos = false;
         el_fuego_crece = false;
         tiempo_de_juego--;
+        contador_tiempo_fase++;
         if (!document.querySelector("[id^=enemigo]:not([id^=enemigos])")) {
             apagar_fuego();
             if (document.getElementsByClassName("fuego").length === 0) {
@@ -1096,11 +1113,12 @@ function dropear_objeto(ejex, ejey) {
     enemigos_derrotados++;
     ENEMIGOS.textContent = enemigos_derrotados;
     const NUMERO_RANDOM = Math.floor(Math.random() * 101);
-    const NUMEROS_PROPIOS = { "plasm_canon": 1, "granada": 2, "vendas": 3, "escudo": 4 };
+    const NUMEROS_PROPIOS = { "plasm_canon": 1, "granada": 2, "vendas": 3, "escudo": 4, "iman": 5 };
     var numeros_posibles = [];
     var numero_elegido;
     var objeto_vendas = inventario.find(o => o.nombre == "vendas");
     var objeto_granada = inventario.find(o => o.nombre == "granada");
+    var objeto_iman = inventario.find(o => o.nombre == "iman");
     const ELEMENTO = conseguir_elemento(ejex, ejey);
     if (!ELEMENTO) return;
     let nombre;
@@ -1113,10 +1131,13 @@ function dropear_objeto(ejex, ejey) {
         const SUERTE = (sumar_suerte_drop(drop)) ? drop.suerte + incremento_suerte : drop.suerte;
         if ((parseInt(PROB) + SUERTE)) {
             const OBJETO = inventario.find(o => o.nombre == NOMBRE);
-            if (NOMBRE == "escudo" && escudo == 3) continue;
-            if (OBJETO && OBJETO.cantidad === MAXIMO) {
+            if (NOMBRE == "escudo" && escudo == 3) {
+                continue;
+            } else if (OBJETO && OBJETO.cantidad === MAXIMO) {
                 continue;
             } else if (drop.fase > FASES.fase_actual) {
+                continue;
+            } else if ((NOMBRE == "plasm_canon" && document.getElementById("id_plasm_canon")) || (NOMBRE == "iman" && document.getElementById("id_iman"))) {
                 continue;
             } else if ((parseInt(PROB) + SUERTE) > NUMERO_RANDOM) {
                 numeros_posibles.push(NUMEROS_PROPIOS[NOMBRE]);
@@ -1125,12 +1146,12 @@ function dropear_objeto(ejex, ejey) {
     }
     const NUMERO_RANDOM_ELEGIDO = Math.floor(Math.random() * numeros_posibles.length);
     numero_elegido = numeros_posibles[NUMERO_RANDOM_ELEGIDO];
+
     if (numero_elegido == NUMEROS_PROPIOS.plasm_canon) {
-        if (!document.getElementById("id_plasm_canon")) {
-            nombre = "plasm_canon";
-            simbolo = PLASM_CANON;
-        }
+        nombre = "plasm_canon";
+        simbolo = PLASM_CANON;
     }
+
     if (numero_elegido == NUMEROS_PROPIOS.granada) {
         const NUM_GRANADAS = (document.querySelectorAll("#id_granada").length) * 5;
         const CANTIDAD = objeto_granada?.cantidad ?? 0;
@@ -1158,6 +1179,13 @@ function dropear_objeto(ejex, ejey) {
             }
         }
     }
+
+    if (numero_elegido == NUMEROS_PROPIOS.iman) {
+        nombre = "iman";
+        simbolo = IMAN;
+
+    }
+
     actualizar_ventana_probabilidades();
     if (nombre) {
         partida[ejey][ejex] = simbolo;
@@ -1510,6 +1538,8 @@ function mostrar_mensaje(mensaje, tiempo, tipo = "") {
         case "sobrevive":
             MENSAJE.classList.add("sobrevive");
             break;
+        default:
+            MENSAJE.classList.add("normal");
     }
     MENSAJES.appendChild(MENSAJE);
     setTimeout(() => {
@@ -1521,7 +1551,7 @@ function mostrar_mensaje(mensaje, tiempo, tipo = "") {
 function aumento_fase() {
     tiempo_en_curso = false;
 
-    const TIEMPO_FASE = FASES["fase" + FASES.fase_actual];
+    const TIEMPO_ANTERIOR_FASE = FASES["fase" + FASES.fase_actual];
 
     var array_mejoras_enemigos = [];
     var array_mensajes = [];
@@ -1531,10 +1561,10 @@ function aumento_fase() {
 
     calcular_nuevo_tiempo_fase();
     mostrar_mensaje("Fase " + FASES.fase_actual + " completada", 6000, "importante");
-    
+
     FASES.fase_actual++;
     const FASE = FASES.fase_actual;
-    
+
     for (let x = 0; x < 4; x++) {
         const NUMERO = Math.floor(Math.random() * 4);
         if (!array_mejoras_enemigos.includes(NUMERO)) {
@@ -1542,23 +1572,23 @@ function aumento_fase() {
         }
     }
     if (array_mejoras_enemigos.includes(0)) {
-        array_mensajes.push("spawn de enemigos " + nuevo_aumento_rasgo + "%");
-        ratio_spawneo *= 1 - (nuevo_aumento_rasgo / 100) ;
+        array_mensajes.push("spawn de enemigos + " + nuevo_aumento_rasgo + "%");
+        ratio_spawneo *= 1 - (nuevo_aumento_rasgo / 100);
         nuevo_aumento_rasgo = calcular_aumento_rasgo();
     }
     if (array_mejoras_enemigos.includes(1)) {
-        array_mensajes.push("velocidad de enemigos " + nuevo_aumento_rasgo + "%");
-        velocidad_enemigo *= 1 - (nuevo_aumento_rasgo / 100) ;
+        array_mensajes.push("velocidad de enemigos + " + nuevo_aumento_rasgo + "%");
+        velocidad_enemigo *= 1 - (nuevo_aumento_rasgo / 100);
         nuevo_aumento_rasgo = calcular_aumento_rasgo();
     }
     if (array_mejoras_enemigos.includes(2)) {
-        array_mensajes.push("Velocidad de expansión del fuego " + nuevo_aumento_rasgo + "%");
-        velocidad_fuego *= 1 - (nuevo_aumento_rasgo / 100) ;
+        array_mensajes.push("Velocidad de expansión del fuego + " + nuevo_aumento_rasgo + "%");
+        velocidad_fuego *= 1 - (nuevo_aumento_rasgo / 100);
         nuevo_aumento_rasgo = calcular_aumento_rasgo();
     }
     if (array_mejoras_enemigos.includes(3)) {
-        array_mensajes.push("Velocidad de spawn de fuego en bordes " + nuevo_aumento_rasgo + "%");
-        velocidad_spawn_fuego *= 1 - (nuevo_aumento_rasgo / 100) ;
+        array_mensajes.push("Velocidad de spawn de fuego en bordes + " + nuevo_aumento_rasgo + "%");
+        velocidad_spawn_fuego *= 1 - (nuevo_aumento_rasgo / 100);
         nuevo_aumento_rasgo = calcular_aumento_rasgo();
     }
 
@@ -1577,6 +1607,7 @@ function aumento_fase() {
         }
     }
     setTimeout(() => {
+        TIEMPO_FASE.textContent = duracion_fase + " seg";
         mostrar_mensaje("Sobrevive durante " + duracion_fase + " segundos", 2000, "sobrevive");
     }, 6000);
     setTimeout(() => {
@@ -1604,7 +1635,7 @@ function aumento_fase() {
         for (let x = 0; x <= 4; x++)spawnear_fuego_directo();
     }, 13000);
     TIEMPO.classList.remove("tiempo_cumplido");
-    FASES["fase" + FASE] = TIEMPO_FASE + duracion_fase;
+    FASES["fase" + FASE] = TIEMPO_ANTERIOR_FASE + duracion_fase;
     actualizar_ventana_probabilidades();
     FASE_ACTUAL.textContent = FASES.fase_actual;
 }
@@ -1614,7 +1645,7 @@ function calcular_nuevo_tiempo_fase() {
     const RANDOM = Math.floor(Math.random() * MAX_TIEMPO_FASE);
     if (RANDOM < MIN_TIEMPO_FASE) return calcular_nuevo_tiempo_fase();
     duracion_fase = RANDOM;
-    TIEMPO_FASE.textContent = RANDOM + " seg";
+    contador_tiempo_fase = RANDOM;
 }
 
 //* Función encargada de calcular el proximo aumento de un rasgo, devuelve el número calculado
@@ -1622,4 +1653,62 @@ function calcular_aumento_rasgo() {
     const NUMERO = Math.floor(Math.random() * MAX_PROB_AUMENTO_RASGO + 1);
     if (NUMERO < MIN_PROB_AUMENTO_RASGO) return calcular_aumento_rasgo();
     return NUMERO;
+}
+
+
+//? Funcion encargada de usar el iman y recoger todos los objetos que esten en el suelo del mapa
+function usar_iman() {
+    const OBJETOS_ENCONTRADOS = document.querySelectorAll("#id_iman, #id_granada, #id_plasm_canon, #id_escudo, #id_vendas");
+    for (let objeto of OBJETOS_ENCONTRADOS) {
+        const ID = objeto.id;
+        const NOMBRE = ID.slice(3);
+        for (let drop of DROPS) {
+            if (drop.nombre == NOMBRE) {
+                const OBJETO_INVENTARIO = inventario.find(o => o.nombre == NOMBRE);
+                if (NOMBRE == "escudo") {
+                    escudo++;
+                    comprobar_escudos();
+                    continue
+                }
+                if (OBJETO_INVENTARIO) {
+                    switch (NOMBRE) {
+                        case ("plasm_canon"):
+                        case ("iman"):
+                            OBJETO_INVENTARIO.cantidad = drop.maximo;
+                            break;
+                        case ("vendas"):
+                            OBJETO_INVENTARIO.cantidad++;
+                            break;
+                        case ("granada"):
+                            OBJETO_INVENTARIO.cantidad += 5;
+                            break;
+                    }
+                } else {
+                    var cantidad;
+                    switch (NOMBRE) {
+                        case ("plasm_canon"):
+                            cantidad = 20;
+                            break;
+                        case ("vendas"):
+                            cantidad = 1;
+                            break;
+                        case ("iman"):
+                            cantidad = 3;
+                            break;
+                        case ("granada"):
+                            cantidad = 5;
+                            break;
+                    }
+                    inventario.push({ "nombre": NOMBRE, "ruta": objetos[NOMBRE], "cantidad": cantidad, "maximo": drop.maximo });
+                }
+            }
+        }
+        const EJE_X = objeto.dataset.ejex;
+        const EJE_Y = objeto.dataset.ejey;
+        objeto.removeAttribute("id");
+        objeto.textContent = TEXTO;
+        partida[EJE_Y][EJE_X] = TEXTO;
+        cargar();
+        cargar_inventario();
+    }
 }
