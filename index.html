@@ -157,6 +157,7 @@
         var tiempo_en_curso = false;
         var derrotado = false;
         var numero_lucky = 0;
+        var contador_numero_lucky = 0;
 
         //MODOS DE DIFICULTAD
         const FACIL = {"velocidad_fuego": 25000, "velocidad_spawn_fuego": 5000, "velocidad_enemigo":5000, "ratio_spawneo": 5000, "incremento_suerte": 0.1};
@@ -165,7 +166,7 @@
         const IMPOSIBLE = {"velocidad_fuego": 5000, "velocidad_spawn_fuego": 1000, "velocidad_enemigo":1000, "ratio_spawneo": 1000,"incremento_suerte": 2};
         
         //VARIABLES FASES
-        const MAX_TIEMPO_FASE = 5;
+        const MAX_TIEMPO_FASE = 100;
         const MIN_TIEMPO_FASE = 1;
         var duracion_fase;
         var contador_tiempo_fase;
@@ -203,16 +204,16 @@
         var incremento_suerte;
         var suerte = 0;
         const DROPS = [
-            {"nombre":"plasm_canon", "prob": 1, "fase": 15, "maximo":20, "suerte": 0},
-            {"nombre": "vendas", "prob":10, "fase":2, "maximo": 10, "suerte":0},
+            {"nombre":"plasm_canon", "prob": 1, "fase": 10, "maximo":20, "suerte": 0},
+            {"nombre": "vendas", "prob":10, "fase":1, "maximo": 10, "suerte":0},
             {"nombre":"granada","prob":5, "fase":20, "maximo":30, "suerte":0},
             {"nombre":"escudo", "prob": 10, "fase": 5, "maximo":3, "suerte":0},
-            {"nombre":"iman", "prob": 15, "fase": 10, "maximo":3, "suerte":0},
-            {"nombre":"lucky", "prob": 100, "fase": 1, "maximo":100, "suerte":0}
-
+            {"nombre":"iman", "prob": 15, "fase": 15, "maximo":3, "suerte":0},
+            {"nombre":"lucky", "prob": 1, "fase": 15, "maximo":9, "suerte":0}
         ];
+
         const MAX_OBJETOS = "∞";
-        const MAX_PROB_AUMENTO_RASGO = 50;
+        const MAX_PROB_AUMENTO_RASGO = 10;
         const MIN_PROB_AUMENTO_RASGO = 1;
 
         //FUNCIONES PARA EL INICIO DE LA PARTIDA

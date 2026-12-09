@@ -290,6 +290,7 @@ function verdelante(ejex, ejey) {
             ELEMENTO.textContent = TEXTO;
             partida[ejey][ejex] = TEXTO;
             numero_lucky++;
+            contador_numero_lucky++;
             NUMERO_LUCKY.textContent = numero_lucky;
             break;
         case BALA:
@@ -1151,6 +1152,8 @@ function dropear_objeto(ejex, ejey) {
                 continue;
             } else if ((NOMBRE == "plasm_canon" && document.getElementById("id_plasm_canon")) || (NOMBRE == "iman" && document.getElementById("id_iman"))) {
                 continue;
+            } else if (NOMBRE == "lucky" && contador_numero_lucky === drop.maximo) {
+                continue;
             } else if ((parseInt(PROB) + SUERTE) > NUMERO_RANDOM) {
                 numeros_posibles.push(NUMEROS_PROPIOS[NOMBRE]);
             }
@@ -1703,6 +1706,9 @@ function calcular_aumento_rasgo() {
 //? Funcion encargada de usar el iman y recoger todos los objetos que esten en el suelo del mapa
 function usar_iman() {
     const OBJETOS_ENCONTRADOS = document.querySelectorAll("#id_iman, #id_granada, #id_plasm_canon, #id_escudo, #id_vendas");
+    if (OBJETOS_ENCONTRADOS.length === 0) return;
+    inventario.find(o => o.nombre == "iman").cantidad--;
+    actualizar_inventario();
     for (let objeto of OBJETOS_ENCONTRADOS) {
         const ID = objeto.id;
         const NOMBRE = ID.slice(3);
