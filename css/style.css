@@ -664,3 +664,10 @@
     background-repeat: no-repeat;
     background-size: cover;
 }
+
+#id_lucky {
+    background: linear-gradient(rgba(255, 255, 255, 0.268), rgba(0, 0, 255, 0.242)), url(../img/lucky.png);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}

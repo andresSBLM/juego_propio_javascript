@@ -284,6 +284,14 @@ function verdelante(ejex, ejey) {
             comprobar_escudos();
             cargar();
             break;
+        case LUCKY:
+            avanzar = false;
+            ELEMENTO.removeAttribute("id");
+            ELEMENTO.textContent = TEXTO;
+            partida[ejey][ejex] = TEXTO;
+            numero_lucky++;
+            NUMERO_LUCKY.textContent = numero_lucky;
+            break;
         case BALA:
             avanzar = false;
         case PLASM_BULLET:
@@ -717,6 +725,8 @@ function verdelante_bala(nuevo_ejex, nuevo_ejey, ejex, ejey) {
             case PLASM_CANON:
             case GRANADA:
             case ESCUDO:
+            case IMAN:
+            case LUCKY:
                 partida[ejey].splice(ejex, 1, TEXTO);
                 cargar();
                 return false;
@@ -1116,12 +1126,11 @@ function dropear_objeto(ejex, ejey) {
     enemigos_derrotados++;
     ENEMIGOS.textContent = enemigos_derrotados;
     const NUMERO_RANDOM = Math.floor(Math.random() * 101);
-    const NUMEROS_PROPIOS = { "plasm_canon": 1, "granada": 2, "vendas": 3, "escudo": 4, "iman": 5 };
+    const NUMEROS_PROPIOS = { "plasm_canon": 1, "granada": 2, "vendas": 3, "escudo": 4, "iman": 5 , "lucky": 6};
     var numeros_posibles = [];
     var numero_elegido;
     var objeto_vendas = inventario.find(o => o.nombre == "vendas");
     var objeto_granada = inventario.find(o => o.nombre == "granada");
-    var objeto_iman = inventario.find(o => o.nombre == "iman");
     const ELEMENTO = conseguir_elemento(ejex, ejey);
     if (!ELEMENTO) return;
     let nombre;
@@ -1187,6 +1196,11 @@ function dropear_objeto(ejex, ejey) {
         nombre = "iman";
         simbolo = IMAN;
 
+    }
+
+    if (numero_elegido == NUMEROS_PROPIOS.lucky) {
+        nombre = "lucky";
+        simbolo = LUCKY;
     }
 
     actualizar_ventana_probabilidades();
@@ -1613,14 +1627,19 @@ function aumento_fase() {
         }
     }
 
+    var valor = 0;
     for (let x = 0; x < numero_lucky; x ++) {
         tiempo_mensaje_actual += tiempo_entre_mensajes;
-        const NUMERO_RANDOM_LUCKY = Math.floor(Math.random() * 4);
-
+        valor = (numero_lucky * 0.1).toFixed(2);
+        incremento_suerte += (numero_lucky * 0.1);
+    }
+    if (valor > 0) {
         setTimeout(() => {
-            mostrar_mensaje("", 4000, "lucky")
+            mostrar_mensaje("Lucky! +"+ valor + " puntos de suerte por enemigo derrotado", 4000, "lucky")
         }, tiempo_mensaje_actual);
     }
+    numero_lucky = 0;
+    NUMERO_LUCKY.textContent = numero_lucky;
 
     tiempo_mensaje_actual += 5000;
     mostrar_mensaje("Fase " + FASES.fase_actual + " completada", tiempo_mensaje_actual, "importante");
