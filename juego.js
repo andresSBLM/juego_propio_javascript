@@ -211,7 +211,9 @@ function verdelante(ejex, ejey) {
             ELEMENTO.textContent = TEXTO;
             partida[ejey][ejex] = TEXTO;
             inventario.push({ "nombre": 'pistola', "ruta": objetos.pistola, "cantidad": "∞", "maximo": MAX_OBJETOS });
+            cargar();
             cargar_inventario();
+            mostrar_mensaje_objeto("pistola", "arma", "recogido");
             mensajes_inicio();
             break;
         case PLASM_CANON:
@@ -226,7 +228,9 @@ function verdelante(ejex, ejey) {
             } else {
                 inventario.push({ "nombre": 'plasm_canon', "ruta": objetos.plasm_canon, "cantidad": 20, "maximo": CANTIDAD_MAX_P });
             }
+            cargar();
             cargar_inventario();
+            mostrar_mensaje_objeto("plasm_canon", "arma", "recogido", 20);
             break;
         case VENDAS:
             avanzar = false;
@@ -240,7 +244,9 @@ function verdelante(ejex, ejey) {
             } else {
                 inventario.push({ "nombre": 'vendas', "ruta": objetos.vendas, "cantidad": 1, "maximo": CANTIDAD_MAX_V });
             }
+            cargar();
             cargar_inventario();
+            mostrar_mensaje_objeto("vendas", "otros", "recogido");
             break;
         case GRANADA:
             avanzar = false;
@@ -249,17 +255,21 @@ function verdelante(ejex, ejey) {
             partida[ejey][ejex] = TEXTO;
             const EL_GRANADA = inventario.find(o => o.nombre === "granada");
             const CANTIDAD_MAX_G = DROPS.find(o => o.nombre == "granada").maximo;
+            var cantidad_a_sumar = 5;
             if (EL_GRANADA) {
                 if (EL_GRANADA.cantidad < 25) {
                     EL_GRANADA.cantidad += 5;
                 } else {
                     const RESTO = 30 - EL_GRANADA.cantidad;
                     EL_GRANADA.cantidad += RESTO;
+                    cantidad_a_sumar = RESTO;
                 }
             } else {
                 inventario.push({ "nombre": 'granada', "ruta": objetos.granada, "cantidad": 5, "maximo": CANTIDAD_MAX_G });
             }
+            cargar();
             cargar_inventario();
+            mostrar_mensaje_objeto("granada", "arma", "recogido", cantidad_a_sumar);
             break;
         case IMAN:
             avanzar = false;
@@ -268,12 +278,17 @@ function verdelante(ejex, ejey) {
             partida[ejey][ejex] = TEXTO;
             const EL_IMAN = inventario.find(o => o.nombre === "iman");
             const CANTIDAD_MAX_I = DROPS.find(o => o.nombre == "iman").maximo;
+            var cantidad_a_sumar_iman = 3;
             if (EL_IMAN) {
+                const RESTO_IMAN = CANTIDAD_MAX_I - EL_IMAN.cantidad;
                 EL_IMAN.cantidad = 3;
+                cantidad_a_sumar_iman = RESTO_IMAN;
             } else {
                 inventario.push({ "nombre": 'iman', "ruta": objetos.iman, "cantidad": 3, "maximo": CANTIDAD_MAX_I });
             }
+            cargar();
             cargar_inventario();
+            mostrar_mensaje_objeto("iman", "otros", "recogido", cantidad_a_sumar_iman);
             break;
         case ESCUDO:
             avanzar = false;
@@ -283,6 +298,7 @@ function verdelante(ejex, ejey) {
             partida[ejey][ejex] = TEXTO;
             comprobar_escudos();
             cargar();
+            mostrar_mensaje_objeto("escudo", "otros", "recogido");
             break;
         case LUCKY:
             avanzar = false;
@@ -292,6 +308,8 @@ function verdelante(ejex, ejey) {
             numero_lucky++;
             contador_numero_lucky++;
             NUMERO_LUCKY.textContent = numero_lucky;
+            cargar();
+            mostrar_mensaje_objeto("lucky", "lucky", "recogido");
             break;
         case BALA:
             avanzar = false;
@@ -556,6 +574,7 @@ document.addEventListener('keydown', (event) => {
                     vida++;
                     comprobar_vida();
                     cargar_inventario()
+                    mostrar_mensaje_objeto("vendas", "otros", "gastado");
                 }
             } else if (equipado == "iman") {
                 usar_iman();
@@ -615,6 +634,8 @@ function crear_bala() {
         case PLASM_CANON:
         case GRANADA:
         case ESCUDO:
+        case IMAN:
+        case LUCKY:
             return;
     }
     partida[nuevo_array][nueva_posicion] = BALA;
@@ -785,6 +806,7 @@ function esparcir_fuego() {
                                 case PLASM_CANON:
                                 case ESCUDO:
                                 case IMAN:
+                                case LUCKY:
                                     ELEMENTO.removeAttribute("id");
                                     break;
                                 case PLASM_BULLET:
@@ -1123,9 +1145,9 @@ function mover_enemigo(id) {
 //TODO: Funcion encargada de gestionar los dropeos de los enemigos
 function dropear_objeto(ejex, ejey) {
     suerte += incremento_suerte;
-    SUERTE.textContent = suerte.toFixed(2);
+    SUERTE.textContent = `+${suerte.toFixed(2)}%`;
     enemigos_derrotados++;
-    ENEMIGOS.textContent = enemigos_derrotados;
+    ENEMIGOS.textContent = enemigos_derrotados + " Kills";
     const NUMERO_RANDOM = Math.floor(Math.random() * 101);
     const NUMEROS_PROPIOS = { "plasm_canon": 1, "granada": 2, "vendas": 3, "escudo": 4, "iman": 5 , "lucky": 6};
     var numeros_posibles = [];
@@ -1152,7 +1174,7 @@ function dropear_objeto(ejex, ejey) {
                 continue;
             } else if ((NOMBRE == "plasm_canon" && document.getElementById("id_plasm_canon")) || (NOMBRE == "iman" && document.getElementById("id_iman"))) {
                 continue;
-            } else if (NOMBRE == "lucky" && contador_numero_lucky === drop.maximo) {
+            } else if (NOMBRE == "lucky" && (numero_lucky + document.querySelectorAll("#id_lucky").length) >= drop.maximo) {
                 continue;
             } else if ((parseInt(PROB) + SUERTE) > NUMERO_RANDOM) {
                 numeros_posibles.push(NUMEROS_PROPIOS[NOMBRE]);
@@ -1220,6 +1242,10 @@ function dropear_objeto(ejex, ejey) {
 // ! Función encargada de sumar la suerte a un drop
 function sumar_suerte_drop(drop) {
     if (drop.fase <= FASES.fase_actual) {
+        if ((drop.suerte + incremento_suerte) >= drop.maximo_suerte) {
+            drop.suerte = drop.maximo_suerte;
+            return false;
+        }
         drop.suerte += incremento_suerte;
         return true;
     }
@@ -1570,6 +1596,35 @@ function mostrar_mensaje(mensaje, tiempo, tipo = "") {
     }, tiempo);
 }
 
+// * Funcioón encargada de mostrar un mensaje de notificacion cuando el jugador recoge un objeto
+function mostrar_mensaje_objeto(nombre, tipo, estado, cantidad = 1) {
+    const CONTENEDOR_MENSAJES = document.createElement("div");
+    CONTENEDOR_MENSAJES.classList.add("contenedor_mensajes");
+    const IMAGEN = document.createElement("img");
+    IMAGEN.src = objetos[nombre];
+    IMAGEN.classList.add("imagen_mensaje");
+    CONTENEDOR_MENSAJES.appendChild(IMAGEN);
+    const MENSAJE = document.createElement("p");
+    (estado == "recogido") ? MENSAJE.textContent = nombre + " x" + cantidad : MENSAJE.textContent = nombre + " - " + cantidad;
+    MENSAJE.classList.add("mensaje_objeto");
+    switch (tipo) {
+        case "otros":
+            MENSAJE.classList.add("otros");
+            break;
+        case "arma":
+            MENSAJE.classList.add("arma");
+            break;
+        case "lucky":
+            MENSAJE.classList.add("lucky");
+            break;
+    }
+    CONTENEDOR_MENSAJES.appendChild(MENSAJE);
+    BODY.appendChild(CONTENEDOR_MENSAJES);
+    setTimeout(() => {
+        CONTENEDOR_MENSAJES.remove();
+    }, 2000);
+}
+
 // ! Función encargada de aumentar la dificultad al finalizar una fase y crear una nueva fase posterior
 function aumento_fase() {
     tiempo_en_curso = false;
@@ -1631,9 +1686,9 @@ function aumento_fase() {
     }
 
     var valor = 0;
-    for (let x = 0; x < numero_lucky; x ++) {
+    for (let x = 0; x < contador_numero_lucky; x ++) {
         tiempo_mensaje_actual += tiempo_entre_mensajes;
-        valor = (numero_lucky * 0.1).toFixed(2);
+        valor = (contador_numero_lucky * 0.1).toFixed(2);
         incremento_suerte += (numero_lucky * 0.1);
     }
     if (valor > 0) {
@@ -1641,7 +1696,7 @@ function aumento_fase() {
             mostrar_mensaje("Lucky! +"+ valor + " puntos de suerte por enemigo derrotado", 4000, "lucky")
         }, tiempo_mensaje_actual);
     }
-    numero_lucky = 0;
+    contador_numero_lucky = 0;
     NUMERO_LUCKY.textContent = numero_lucky;
 
     tiempo_mensaje_actual += 5000;
@@ -1683,8 +1738,6 @@ function aumento_fase() {
     FASES["fase" + FASE] = TIEMPO_ANTERIOR_FASE + duracion_fase;
     actualizar_ventana_probabilidades();
     FASE_ACTUAL.textContent = FASES.fase_actual;
-    numero_lucky = 0;
-    NUMERO_LUCKY.textContent = numero_lucky;
 }
 
 // * Funcion de calcula el tiempo que durará la próxima fase
@@ -1705,10 +1758,11 @@ function calcular_aumento_rasgo() {
 
 //? Funcion encargada de usar el iman y recoger todos los objetos que esten en el suelo del mapa
 function usar_iman() {
-    const OBJETOS_ENCONTRADOS = document.querySelectorAll("#id_iman, #id_granada, #id_plasm_canon, #id_escudo, #id_vendas");
+    const OBJETOS_ENCONTRADOS = document.querySelectorAll("#id_iman, #id_granada, #id_plasm_canon, #id_escudo, #id_vendas, #id_lucky");
+    var mensajes = [];
     if (OBJETOS_ENCONTRADOS.length === 0) return;
     inventario.find(o => o.nombre == "iman").cantidad--;
-    actualizar_inventario();
+    mostrar_mensaje_objeto("iman", "otros", "gastado");
     for (let objeto of OBJETOS_ENCONTRADOS) {
         const ID = objeto.id;
         const NOMBRE = ID.slice(3);
@@ -1718,37 +1772,55 @@ function usar_iman() {
                 if (NOMBRE == "escudo") {
                     escudo++;
                     comprobar_escudos();
+                    mensajes.push({ "nombre": "escudo", "tipo": "otros", "estado": "recogido", "cantidad": 1 });
                     continue
+                } else if (NOMBRE == "lucky") {
+                    numero_lucky++;
+                    NUMERO_LUCKY.textContent = numero_lucky;
+                    mensajes.push({ "nombre": "lucky", "tipo": "otros", "estado": "recogido", "cantidad": 1 });
+                    continue;
                 }
                 if (OBJETO_INVENTARIO) {
                     switch (NOMBRE) {
                         case ("plasm_canon"):
                         case ("iman"):
+                            const TIPO = (NOMBRE == "plasm_canon") ? "arma" : "otros";
+                            const RESTANTE = drop.maximo - OBJETO_INVENTARIO.cantidad;
                             OBJETO_INVENTARIO.cantidad = drop.maximo;
+                            mensajes.push({ "nombre": NOMBRE, "tipo": TIPO, "estado": "recogido", "cantidad": RESTANTE });
                             break;
                         case ("vendas"):
                             OBJETO_INVENTARIO.cantidad++;
+                            mensajes.push({ "nombre": "vendas", "tipo": "otros", "estado": "recogido", "cantidad": 1 });
                             break;
                         case ("granada"):
-                            OBJETO_INVENTARIO.cantidad += 5;
+                            const RESTANTE_GRANADA = drop.maximo - OBJETO_INVENTARIO.cantidad;
+                            OBJETO_INVENTARIO.cantidad += RESTANTE_GRANADA;
+                            mensajes.push({ "nombre": "granada", "tipo": "arma", "estado": "recogido", "cantidad": RESTANTE_GRANADA });
                             break;
                     }
                 } else {
                     var cantidad;
+                    var tipo;
                     switch (NOMBRE) {
                         case ("plasm_canon"):
                             cantidad = 20;
+                            tipo = "arma";
                             break;
                         case ("vendas"):
                             cantidad = 1;
+                            tipo = "otros";
                             break;
                         case ("iman"):
                             cantidad = 3;
+                            tipo = "otros";
                             break;
                         case ("granada"):
                             cantidad = 5;
+                            tipo = "arma";
                             break;
                     }
+                    mensajes.push({ "nombre": NOMBRE, "tipo": tipo, "estado": "recogido", "cantidad": cantidad });
                     inventario.push({ "nombre": NOMBRE, "ruta": objetos[NOMBRE], "cantidad": cantidad, "maximo": drop.maximo });
                 }
             }
@@ -1760,5 +1832,10 @@ function usar_iman() {
         partida[EJE_Y][EJE_X] = TEXTO;
         cargar();
         cargar_inventario();
+        for (let x = 1; x <= mensajes.length; x++) {
+            setTimeout(() => {
+                mostrar_mensaje_objeto(mensajes[x - 1].nombre, mensajes[x - 1].tipo, mensajes[x - 1].estado, mensajes[x - 1].cantidad);
+            }, 500 * x);
+        }
     }
 }

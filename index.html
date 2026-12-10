@@ -110,6 +110,7 @@
 
         //CONSTANTES HTML
         const MAIN = document.getElementById("principal");
+        const BODY = document.getElementById("body");
         const CASILLAS_QUEMADAS = document.getElementById("cuadrado_quemados");
         const CASILLAS_RESTANTES = document.getElementById("cuadrado_restantes")
         const FOTOS_INVENTARIO = document.getElementsByClassName("foto");
@@ -164,9 +165,10 @@
         const NORMAL = {"velocidad_fuego": 18000, "velocidad_spawn_fuego": 4000, "velocidad_enemigo":3000, "ratio_spawneo": 3000, "incremento_suerte": 0.5};
         const DIFICIL = {"velocidad_fuego": 10000, "velocidad_spawn_fuego": 2000, "velocidad_enemigo":2000, "ratio_spawneo": 2000, "incremento_suerte": 1};
         const IMPOSIBLE = {"velocidad_fuego": 5000, "velocidad_spawn_fuego": 1000, "velocidad_enemigo":1000, "ratio_spawneo": 1000,"incremento_suerte": 2};
+        const INFERNAL = {"velocidad_fuego": 2000, "velocidad_spawn_fuego": 500, "velocidad_enemigo":500, "ratio_spawneo": 500,"incremento_suerte": 4};
         
         //VARIABLES FASES
-        const MAX_TIEMPO_FASE = 100;
+        const MAX_TIEMPO_FASE = 10;
         const MIN_TIEMPO_FASE = 1;
         var duracion_fase;
         var contador_tiempo_fase;
@@ -204,26 +206,26 @@
         var incremento_suerte;
         var suerte = 0;
         const DROPS = [
-            {"nombre":"plasm_canon", "prob": 1, "fase": 10, "maximo":20, "suerte": 0},
-            {"nombre": "vendas", "prob":10, "fase":1, "maximo": 10, "suerte":0},
-            {"nombre":"granada","prob":5, "fase":20, "maximo":30, "suerte":0},
-            {"nombre":"escudo", "prob": 10, "fase": 5, "maximo":3, "suerte":0},
-            {"nombre":"iman", "prob": 15, "fase": 15, "maximo":3, "suerte":0},
-            {"nombre":"lucky", "prob": 1, "fase": 15, "maximo":9, "suerte":0}
+            {"nombre":"plasm_canon", "prob": 1, "fase": 10, "maximo":20, "suerte": 0, "maximo_suerte": 19},
+            {"nombre": "vendas", "prob":10, "fase":1, "maximo": 10, "suerte":0, "maximo_suerte": 40},
+            {"nombre":"granada","prob":5, "fase":20, "maximo":30, "suerte":0, "maximo_suerte": 30},
+            {"nombre":"escudo", "prob": 10, "fase": 5, "maximo":3, "suerte":0, "maximo_suerte": 40},
+            {"nombre":"iman", "prob": 15, "fase": 7, "maximo":3, "suerte":0, "maximo_suerte": 20},
+            {"nombre":"lucky", "prob": 1, "fase": 15, "maximo":5, "suerte":0, "maximo_suerte": 3}
         ];
 
         const MAX_OBJETOS = "∞";
-        const MAX_PROB_AUMENTO_RASGO = 10;
+        const MAX_PROB_AUMENTO_RASGO = 20;
         const MIN_PROB_AUMENTO_RASGO = 1;
 
         //FUNCIONES PARA EL INICIO DE LA PARTIDA
         cargar_dificultad(FACIL);
-        SUERTE.textContent = suerte;
+        SUERTE.textContent = `+${suerte}%`;
         const CONTENEDOR = document.getElementById("contenedor_principal");
         CONTENEDOR.style.gridTemplateColumns = `repeat(${TAMAÑO}, minmax(0, 1fr))`;
         CONTENEDOR.style.gridTemplateRows = `repeat(${TAMAÑO}, minmax(0, 1fr))`;
         TIEMPO.textContent = 0;
-        ENEMIGOS.textContent = enemigos_derrotados;
+        ENEMIGOS.textContent = enemigos_derrotados + " Kills";
         CASILLAS_RESTANTES.textContent = casillas_restantes;
         cargar();
         insertar_jugador();
