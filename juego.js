@@ -389,7 +389,6 @@ document.addEventListener('keydown', event => {
     if (!PROTAGONISTA) return;
     if (vida <= 0) return;
     if (equipado == "pistola") {
-
         switch (event.key) {
             case 'ArrowUp':
                 PROTAGONISTA.style.transform = "rotate(180deg)";
@@ -570,12 +569,8 @@ document.addEventListener('keydown', (event) => {
         case 'Q':
             if (equipado == "vendas") {
                 if (vida < 3 && vida > 0) {
-                    for (let objeto of inventario) {
-                        if (objeto.nombre == "vendas") {
-                            objeto_vendas = objeto;
-                        }
-                    }
-                    objeto_vendas.cantidad--;
+                    const OBJETO = inventario.find(o => o.nombre == "vendas");
+                    OBJETO.cantidad--;
                     vida++;
                     comprobar_vida();
                     cargar_inventario()
@@ -776,7 +771,6 @@ function esparcir_fuego() {
     if (!el_fuego_crece) return;
     setTimeout(() => {
         if (!el_fuego_crece) return;
-        var daño = false;
         const ELEMENTOS = document.getElementsByClassName("fuego");
         for (let elemento of ELEMENTOS) {
             var ejex = parseInt(elemento.dataset.ejex);
@@ -796,9 +790,10 @@ function esparcir_fuego() {
                                     ELEMENTO.style.removeProperty("transform");
                                     ELEMENTO.dataset.visto = "visto";
                                     direccion = 'norte';
-                                    daño = true;
                                     sumar_fuego();
                                     spawnear_jugador();
+                                    comprobar_escudos(true);
+                                    comprobar_vida();
                                     continue;
                                 case BALA:
                                     ELEMENTO.textContent = TEXTO;
@@ -833,11 +828,6 @@ function esparcir_fuego() {
                 }
             }
         }
-        if (daño) {
-            comprobar_escudos(true);
-            comprobar_vida();
-            daño = false;
-        }
         cambiar_fondo();
         cargar();
         esparcir_fuego();
@@ -868,7 +858,6 @@ function apagar_fuego() {
 
 // * Funcion encargada de cambiar el fondo segun el estado de las casillas
 function cambiar_fondo() {
-    const FONDO = document.getElementById("body");
     var background;
     if (casillas_quemadas > MAYORIA) {
         background = "linear-gradient(rgba(248, 8, 8, 0.81),rgba(255, 123, 0, 0.81),rgba(252, 227, 1, 0.87)) , url(../img/fondowebp.webp)";
@@ -881,9 +870,9 @@ function cambiar_fondo() {
     } else {
         background = "linear-gradient(rgba(255, 255, 255, 0.464), rgba(0, 128, 0, 0.53)), url(../img/fondowebp.webp)";
     }
-    FONDO.style.background = background;
-    FONDO.style.backgroundPosition = "center";
-    FONDO.style.backgroundSize = "cover";
+    BODY.style.background = background;
+    BODY.style.backgroundPosition = "center";
+    BODY.style.backgroundSize = "cover";
 
 }
 
@@ -902,7 +891,7 @@ function comprobar_vida() {
     BARRA_DE_VIDA.classList.add("barra" + vida);
 }
 
-// ? Funcion encargada de medir el nivel de los escudos segun pierda vida o gane escudos
+// ? Funcion encargada de medir el nivel de los escudos segun pierda vida o gane escudos recibe un booleano que indica si ha perdido vida o no
 function comprobar_escudos(perdida) {
     if (perdida) {
         (escudo > 0) ? escudo-- : vida--;
@@ -1012,7 +1001,7 @@ function spawnear_enemigo() {
 function spawnear_enemigo_directo() {
     if (vida <= 0 || !aparecen_enemigos) return;
     const LUGARES_DISPONIBLES = document.querySelectorAll(
-        ".casilla:not(.fuego, .plasm_bullet):not([id]):not([class^='granada_lanzada'])"
+        ".casilla:not(.fuego, .plasm_bullet):not([id]):not([class^='granada_lanzada']):not([class^='enemigo']):not([class^='bala'])"
     );
     if (LUGARES_DISPONIBLES.length === 0) return spawnear_enemigo();
     sumar_fuego();
@@ -1154,7 +1143,7 @@ function dropear_objeto(ejex, ejey) {
     enemigos_derrotados++;
     ENEMIGOS.textContent = enemigos_derrotados + " Kills";
     const NUMERO_RANDOM = Math.floor(Math.random() * 101);
-    const NUMEROS_PROPIOS = { "plasm_canon": 1, "granada": 2, "vendas": 3, "escudo": 4, "iman": 5 , "lucky": 6};
+    const NUMEROS_PROPIOS = { "plasm_canon": 1, "granada": 2, "vendas": 3, "escudo": 4, "iman": 5, "lucky": 6 };
     var numeros_posibles = [];
     var numero_elegido;
     var objeto_vendas = inventario.find(o => o.nombre == "vendas");
@@ -1691,14 +1680,14 @@ function aumento_fase() {
     }
 
     var valor = 0;
-    for (let x = 0; x < contador_numero_lucky; x ++) {
+    for (let x = 0; x < contador_numero_lucky; x++) {
         tiempo_mensaje_actual += tiempo_entre_mensajes;
         valor = (contador_numero_lucky * 0.1).toFixed(2);
         incremento_suerte += (numero_lucky * 0.1);
     }
     if (valor > 0) {
         setTimeout(() => {
-            mostrar_mensaje("Lucky! +"+ valor + " puntos de suerte por enemigo derrotado", 4000, "lucky")
+            mostrar_mensaje("Lucky! +" + valor + " puntos de suerte por enemigo derrotado", 4000, "lucky")
         }, tiempo_mensaje_actual);
     }
     contador_numero_lucky = 0;
