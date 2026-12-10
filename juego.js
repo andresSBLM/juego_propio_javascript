@@ -12,14 +12,18 @@ function construir_tablero() {
         var array = [];
         for (let y = 0; y < TAMAÑO; y++) {
             const CASILLA = document.createElement("div");
-            (clase % 2 == 0) ? CASILLA.classList.add("casilla1") : CASILLA.classList.add("casilla2");
+            if (TAMAÑO % 2 == 0) {
+                (clase % 2 == 0) ? CASILLA.classList.add("casilla1") : CASILLA.classList.add("casilla2");
+            } else {
+                (clase % 2 == 0) ? CASILLA.classList.add("casilla2") : CASILLA.classList.add("casilla1");
+            }
             clase++;
             array.push(TEXTO);
             CASILLA.classList.add("casilla");
             CASILLA.textContent = TEXTO;
             CONTENEDOR.appendChild(CASILLA);
         }
-        clase++;
+        (TAMAÑO % 2 == 0) ? clase++ : clase += 0;
         partida.push(array);
     }
     const VUELTA = [CONTENEDOR, partida];
@@ -80,12 +84,13 @@ function insertar_jugador() {
 // * Funcion encargada de spawnear al jugador tras morir
 function spawnear_jugador() {
     cargar();
-    const LUGARES_DISPONIBLES = document.querySelectorAll(".casilla:not(.fuego):not([id])");
+    const LUGARES_DISPONIBLES = document.querySelectorAll(".casilla:not(.fuego):not([id]):not(.enemigo)");
     if (LUGARES_DISPONIBLES.length === 0) return;
     const NUM_RANDOM = Math.floor(Math.random() * (LUGARES_DISPONIBLES.length));
     const LUGAR_RANDOM = LUGARES_DISPONIBLES[NUM_RANDOM];
     const EJE_Y = parseInt(LUGAR_RANDOM.dataset.ejey);
     const EJE_X = parseInt(LUGAR_RANDOM.dataset.ejex);
+    if (partida[EJE_Y][EJE_X] !== TEXTO) return;
     partida[EJE_Y].splice(EJE_X, 1, PROTA);
     player_array = EJE_Y;
     player_position = EJE_X;
@@ -134,10 +139,10 @@ function mensajes_inicio() {
 //!Funciones encargadas de insertar aleatoriamente fuego en los bordes
 function spawnear_fuego_directo() {
     const LUGARES_PARED = [...document.querySelectorAll(`
-        [data-ejex="0"]:not(.fuego):not([id]),
-        [data-ejex="${TAMAÑO - 1}"]:not(.fuego):not([id]),
-        [data-ejey="0"]:not(.fuego):not([id]),
-        [data-ejey="${TAMAÑO - 1}"]:not(.fuego):not([id])
+        [data-ejex="0"]:not(.fuego):not([id]):not(.enemigo),
+        [data-ejex="${TAMAÑO - 1}"]:not(.fuego):not([id]):not(.enemigo),
+        [data-ejey="0"]:not(.fuego):not([id]):not(.enemigo),
+        [data-ejey="${TAMAÑO - 1}"]:not(.fuego):not([id]):not(.enemigo)
     `)];
     if (LUGARES_PARED.length === 0) return;
     const LUGAR_RANDOM = LUGARES_PARED[Math.floor(Math.random() * LUGARES_PARED.length)];
