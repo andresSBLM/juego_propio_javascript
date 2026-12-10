@@ -2,7 +2,6 @@
 acontecimientos de la partida. Devuelve un array con dos elementos,
 el tablero y un array que simula la lógica del tablero, el tablero contiene todas las fichas y
 recibe como parámetro el alto y ancho del tablero */
-
 function construir_tablero() {
     var partida = [];
     var clase = 1;
@@ -30,11 +29,7 @@ function construir_tablero() {
     return VUELTA;
 }
 
-/*
-* Función encargada de actualizar constantemente la pantalla a partir de los eventos que transcurrenn en
-el juego.*/
-
-
+// * Función encargada de actualizar constantemente la pantalla a partir de los eventos que transcurrenn enel juego.
 function cargar() {
     var num_array = 0;
     var num_posicion = 0;
@@ -66,6 +61,7 @@ function cargar() {
     }
 }
 
+
 // !Función encargada de asignar los valores de dificultad según el modo
 function cargar_dificultad(modo) {
     velocidad_fuego = modo.velocidad_fuego;
@@ -74,6 +70,7 @@ function cargar_dificultad(modo) {
     velocidad_spawn_fuego = modo.velocidad_spawn_fuego;
     incremento_suerte = modo.incremento_suerte;
 }
+
 
 
 // * Funcion que inserta al jugador en mitad del tablero
@@ -96,6 +93,8 @@ function spawnear_jugador() {
     player_position = EJE_X;
     cargar();
 }
+
+
 
 // TODO: Función encargada de mostrar los mensajes inciales en pantalla y configurar el estado inicial de la partida
 function mensajes_inicio() {
@@ -136,6 +135,7 @@ function mensajes_inicio() {
 }
 
 
+
 //!Funciones encargadas de insertar aleatoriamente fuego en los bordes
 function spawnear_fuego_directo() {
     const LUGARES_PARED = [...document.querySelectorAll(`
@@ -163,6 +163,8 @@ function spawnear_fuego() {
         spawnear_fuego();
     }, velocidad_spawn_fuego);
 }
+
+
 
 
 //? Función que inserta la pistola de agua 
@@ -584,6 +586,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 
+
 //?Funcion que crea la bala
 function crear_bala() {
     const PRINCIPAL = document.getElementById("protagonista");
@@ -766,6 +769,7 @@ function verdelante_bala(nuevo_ejex, nuevo_ejey, ejex, ejey) {
 }
 
 
+
 //!Función encargada de esparcir el incendio
 function esparcir_fuego() {
     if (!el_fuego_crece) return;
@@ -856,25 +860,27 @@ function apagar_fuego() {
 }
 
 
+
 // * Funcion encargada de cambiar el fondo segun el estado de las casillas
 function cambiar_fondo() {
     var background;
     if (casillas_quemadas > MAYORIA) {
-        background = "linear-gradient(rgba(248, 8, 8, 0.81),rgba(255, 123, 0, 0.81),rgba(252, 227, 1, 0.87)) , url(../img/fondowebp.webp)";
+        background = "linear-gradient(rgba(248, 8, 8, 0.81),rgba(255, 123, 0, 0.81),rgba(252, 227, 1, 0.87)) , url(img/fondowebp.webp)";
     } else if (casillas_quemadas > TRES_CUARTOS) {
-        background = "linear-gradient(rgba(214, 26, 26, 0.73),rgba(214, 112, 17, 0.8),rgba(231, 210, 20, 0.74)) , url(../img/fondowebp.webp)";
+        background = "linear-gradient(rgba(214, 26, 26, 0.73),rgba(214, 112, 17, 0.8),rgba(231, 210, 20, 0.74)) , url(img/fondowebp.webp)";
     } else if (casillas_quemadas > MITAD_TOTAL) {
-        background = "linear-gradient(rgba(212, 43, 43, 0.57),rgba(214, 112, 17, 0.62),rgba(231, 210, 20, 0.6)) , url(../img/fondowebp.webp)";
+        background = "linear-gradient(rgba(212, 43, 43, 0.57),rgba(214, 112, 17, 0.62),rgba(231, 210, 20, 0.6)) , url(img/fondowebp.webp)";
     } else if (casillas_quemadas > UN_CUARTO) {
-        background = "linear-gradient(rgba(255, 83, 83, 0.464),rgba(214, 112, 17, 0.46),rgba(231, 210, 20, 0.46)) , url(../img/fondowebp.webp)";
+        background = "linear-gradient(rgba(255, 83, 83, 0.464),rgba(214, 112, 17, 0.46),rgba(231, 210, 20, 0.46)) , url(img/fondowebp.webp)";
     } else {
-        background = "linear-gradient(rgba(255, 255, 255, 0.464), rgba(0, 128, 0, 0.53)), url(../img/fondowebp.webp)";
+        background = "linear-gradient(rgba(255, 255, 255, 0.464), rgba(0, 128, 0, 0.53)), url(img/fondowebp.webp)";
     }
     BODY.style.background = background;
     BODY.style.backgroundPosition = "center";
     BODY.style.backgroundSize = "cover";
 
 }
+
 
 
 // ? Funcion encargada de comprobar la vida 
@@ -901,6 +907,7 @@ function comprobar_escudos(perdida) {
 }
 
 
+
 // * Funcion encargada de gestionar la victoria
 function victoria() {
     if (casillas_quemadas == 0 && casillas_restantes >= (TAMAÑO * TAMAÑO)) {
@@ -919,7 +926,6 @@ function derrota() {
         }, 1000);
     }
 }
-
 
 // * Funcion encargada de gestionar el inventario
 function cargar_inventario() {
@@ -959,6 +965,8 @@ function cargar_inventario() {
         ELEMENTO.src = RUTA;
     }
 }
+
+
 
 // TODO: Función encargada de avanzar el tiempo de juego 
 function avanzar_tiempo() {
@@ -1178,48 +1186,44 @@ function dropear_objeto(ejex, ejey) {
     const NUMERO_RANDOM_ELEGIDO = Math.floor(Math.random() * numeros_posibles.length);
     numero_elegido = numeros_posibles[NUMERO_RANDOM_ELEGIDO];
 
-    if (numero_elegido == NUMEROS_PROPIOS.plasm_canon) {
-        nombre = "plasm_canon";
-        simbolo = PLASM_CANON;
-    }
-
-    if (numero_elegido == NUMEROS_PROPIOS.granada) {
-        const NUM_GRANADAS = (document.querySelectorAll("#id_granada").length) * 5;
-        const CANTIDAD = objeto_granada?.cantidad ?? 0;
-        if (CANTIDAD + NUM_GRANADAS < DROPS.find(o => o.nombre == "granada").maximo) {
-            nombre = "granada";
-            simbolo = GRANADA;
-        }
-
-    }
-    if (numero_elegido == NUMEROS_PROPIOS.vendas) {
-        const NUM_VENDAS = document.querySelectorAll("#id_vendas").length;
-        const CANTIDAD = objeto_vendas?.cantidad ?? 0;
-        if (CANTIDAD + NUM_VENDAS < DROPS.find(o => o.nombre == "vendas").maximo) {
-            nombre = "vendas";
-            simbolo = VENDAS;
-        }
-    }
-
-    if (numero_elegido == NUMEROS_PROPIOS.escudo) {
-        if (escudo < 3) {
-            const NUM_ESCUDOS = document.querySelectorAll("#id_escudo").length;
-            if (escudo + NUM_ESCUDOS < DROPS.find(o => o.nombre == "escudo").maximo) {
-                nombre = "escudo";
-                simbolo = ESCUDO;
+    switch (numero_elegido) {
+        case NUMEROS_PROPIOS.plasm_canon:
+            nombre = "plasm_canon";
+            simbolo = PLASM_CANON;
+            break;
+        case NUMEROS_PROPIOS.granada:
+            const NUM_GRANADAS = (document.querySelectorAll("#id_granada").length) * 5;
+            const CANTIDAD = objeto_granada?.cantidad ?? 0;
+            if (CANTIDAD + NUM_GRANADAS < DROPS.find(o => o.nombre == "granada").maximo) {
+                nombre = "granada";
+                simbolo = GRANADA;
             }
-        }
-    }
-
-    if (numero_elegido == NUMEROS_PROPIOS.iman) {
-        nombre = "iman";
-        simbolo = IMAN;
-
-    }
-
-    if (numero_elegido == NUMEROS_PROPIOS.lucky) {
-        nombre = "lucky";
-        simbolo = LUCKY;
+            break;
+        case NUMEROS_PROPIOS.vendas:
+            const NUM_VENDAS = document.querySelectorAll("#id_vendas").length;
+            const CANTIDAD_VENDAS = objeto_vendas?.cantidad ?? 0;
+            if (CANTIDAD_VENDAS + NUM_VENDAS < DROPS.find(o => o.nombre == "vendas").maximo) {
+                nombre = "vendas";
+                simbolo = VENDAS;
+            }
+            break;
+        case NUMEROS_PROPIOS.escudo:
+            if (escudo < 3) {
+                const NUM_ESCUDOS = document.querySelectorAll("#id_escudo").length;
+                if (escudo + NUM_ESCUDOS < DROPS.find(o => o.nombre == "escudo").maximo) {
+                    nombre = "escudo";
+                    simbolo = ESCUDO;
+                }
+            }
+            break;
+        case NUMEROS_PROPIOS.iman:
+            nombre = "iman";
+            simbolo = IMAN;
+            break;
+        case NUMEROS_PROPIOS.lucky:
+            nombre = "lucky";
+            simbolo = LUCKY;
+            break;
     }
 
     actualizar_ventana_probabilidades();
@@ -1245,6 +1249,7 @@ function sumar_suerte_drop(drop) {
     }
     return false;
 }
+
 
 
 // * Funciones encargadas de gestionar las cuentas de las casillas quemadas y restantes
@@ -1694,7 +1699,7 @@ function aumento_fase() {
     NUMERO_LUCKY.textContent = numero_lucky;
 
     tiempo_mensaje_actual += 5000;
-    mostrar_mensaje("Fase " + FASES.fase_actual + " completada", tiempo_mensaje_actual, "importante");
+    mostrar_mensaje("Fase " + (FASES.fase_actual - 1) + " completada", tiempo_mensaje_actual, "importante");
     setTimeout(() => {
         TIEMPO_FASE.textContent = duracion_fase + " seg";
         mostrar_mensaje("Sobrevive durante " + duracion_fase + " segundos", 2000, "sobrevive");

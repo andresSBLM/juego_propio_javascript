@@ -132,16 +132,17 @@
         const TABLERO = ELEMENTOS[0];
         MAIN.appendChild(TABLERO);
         var partida = ELEMENTOS[1]; 
+        console.log(partida);
         const CASILLAS = document.getElementsByClassName("casilla");
         var protagonista;
         var texto_pisado = TEXTO;
         var casillas_quemadas = 0;
         var casillas_restantes = TAMAÑO * TAMAÑO;
         var objetos = {
-            'pistola': '../img/pistola.avif',
-            'vendas': '../img/venda.jpeg',
-            'plasm_canon': '../img/plasm_canon.png',
-            'granada': '../img/granada.png',
+            'pistola': 'img/pistola.avif',
+            'vendas': 'img/venda.jpeg',
+            'plasm_canon': 'img/plasm_canon.png',
+            'granada': 'img/granada.png',
             'escudo': 'img/escudo.png',
             'iman': 'img/iman.png',
             'lucky': 'img/lucky.png'
@@ -168,7 +169,7 @@
         const INFERNAL = {"velocidad_fuego": 2000, "velocidad_spawn_fuego": 500, "velocidad_enemigo":500, "ratio_spawneo": 500,"incremento_suerte": 4};
         
         //VARIABLES FASES
-        const MAX_TIEMPO_FASE = 10;
+        const MAX_TIEMPO_FASE = 20;
         const MIN_TIEMPO_FASE = 1;
         var duracion_fase;
         var contador_tiempo_fase;
@@ -219,7 +220,7 @@
         const MIN_PROB_AUMENTO_RASGO = 1;
 
         //FUNCIONES PARA EL INICIO DE LA PARTIDA
-        cargar_dificultad(FACIL);
+        cargar_dificultad(IMPOSIBLE);
         SUERTE.textContent = `+${suerte}%`;
         const CONTENEDOR = document.getElementById("contenedor_principal");
         CONTENEDOR.style.gridTemplateColumns = `repeat(${TAMAÑO}, minmax(0, 1fr))`;
