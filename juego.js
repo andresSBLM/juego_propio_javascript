@@ -11,11 +11,7 @@ function construir_tablero() {
         var array = [];
         for (let y = 0; y < TAMAÑO; y++) {
             const CASILLA = document.createElement("div");
-            if (TAMAÑO % 2 == 0) {
-                (clase % 2 == 0) ? CASILLA.classList.add("casilla1") : CASILLA.classList.add("casilla2");
-            } else {
-                (clase % 2 == 0) ? CASILLA.classList.add("casilla2") : CASILLA.classList.add("casilla1");
-            }
+            (clase % 2 == 0) ? CASILLA.classList.add("casilla1") : CASILLA.classList.add("casilla2");
             clase++;
             array.push(TEXTO);
             CASILLA.classList.add("casilla");
