@@ -393,23 +393,23 @@ document.addEventListener('keydown', event => {
     if (equipado == "pistola") {
         switch (event.key) {
             case 'ArrowUp':
-                PROTAGONISTA.style.transform = "rotate(180deg)";
                 direccion = 'norte';
+                verdireccion();
                 crear_bala();
                 break;
             case 'ArrowDown':
-                PROTAGONISTA.style.transform = "rotate(0deg)";
                 direccion = 'sur';
+                verdireccion();
                 crear_bala();
                 break;
             case 'ArrowLeft':
-                PROTAGONISTA.style.transform = "rotate(90deg)";
                 direccion = 'este';
+                verdireccion();
                 crear_bala();
                 break;
             case 'ArrowRight':
-                PROTAGONISTA.style.transform = "rotate(-90deg)";
                 direccion = 'oeste';
+                verdireccion();
                 crear_bala();
                 break;
         }
@@ -419,29 +419,29 @@ document.addEventListener('keydown', event => {
             case 'ArrowUp':
                 objeto_plasm_canon.cantidad--;
                 cargar_inventario();
-                PROTAGONISTA.style.transform = "rotate(180deg)";
                 direccion = 'norte';
+                verdireccion();
                 crear_plasm_bullet();
                 break;
             case 'ArrowDown':
                 objeto_plasm_canon.cantidad--;
                 cargar_inventario();
-                PROTAGONISTA.style.transform = "rotate(0deg)";
                 direccion = 'sur';
+                verdireccion();
                 crear_plasm_bullet();
                 break;
             case 'ArrowLeft':
                 objeto_plasm_canon.cantidad--;
                 cargar_inventario();
-                PROTAGONISTA.style.transform = "rotate(90deg)";
                 direccion = 'este';
+                verdireccion();
                 crear_plasm_bullet();
                 break;
             case 'ArrowRight':
                 objeto_plasm_canon.cantidad--;
                 cargar_inventario();
-                PROTAGONISTA.style.transform = "rotate(-90deg)";
                 direccion = 'oeste';
+                verdireccion();
                 crear_plasm_bullet();
                 break;
         }
@@ -449,29 +449,29 @@ document.addEventListener('keydown', event => {
         var objeto_granada = inventario.find(o => o.nombre === "granada");
         switch (event.key) {
             case 'ArrowUp':
-                PROTAGONISTA.style.transform = "rotate(180deg)";
                 direccion = 'norte';
+                verdireccion();
                 lanzar_granada();
                 objeto_granada.cantidad--;
                 cargar_inventario();
                 break;
             case 'ArrowDown':
-                PROTAGONISTA.style.transform = "rotate(0deg)";
                 direccion = 'sur';
+                verdireccion();
                 lanzar_granada();
                 objeto_granada.cantidad--;
                 cargar_inventario();
                 break;
             case 'ArrowLeft':
-                PROTAGONISTA.style.transform = "rotate(90deg)";
                 direccion = 'este';
+                verdireccion();
                 lanzar_granada();
                 objeto_granada.cantidad--;
                 cargar_inventario();
                 break;
             case 'ArrowRight':
-                PROTAGONISTA.style.transform = "rotate(-90deg)";
                 direccion = 'oeste';
+                verdireccion();
                 lanzar_granada();
                 objeto_granada.cantidad--;
                 cargar_inventario();
